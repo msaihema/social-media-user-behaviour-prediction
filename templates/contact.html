@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Support - Social Media User Behaviour Prediction{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="text-center max-w-700 mx-auto mb-5" style="max-width: 680px;">
+        <span class="hero-badge">
+            <i class="bi bi-chat-left-dots text-purple"></i>
+            <span>Get in Touch</span>
+        </span>
+        <h1 class="display-5 fw-bold mb-2">Contact &amp; Inquiries</h1>
+        <p class="lead text-muted small">
+            Have questions regarding our research dataset, ML algorithms, or integration? Send us a message below.
+        </p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- Contact Information Side -->
+        <div class="col-lg-4">
+            <div class="modern-card card-lavender h-100 p-4">
+                <h4 class="fw-bold mb-4">Project Contact Info</h4>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="feature-icon-wrapper mb-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Development Lab</h6>
+                        <p class="text-muted small mb-0">Independent Machine Learning &amp; Web Intelligence Architecture</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="feature-icon-wrapper mb-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                        <i class="bi bi-envelope-fill"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Official Email</h6>
+                        <p class="text-muted small mb-0">support@userbehaviour-ai.local</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    <div class="feature-icon-wrapper mb-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                        <i class="bi bi-database-fill-gear"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Database</h6>
+                        <p class="text-muted small mb-0">MongoDB (social_media_behaviour_db)</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 rounded-4 shadow-sm mt-auto">
+                    <div class="small fw-bold text-dark mb-1"><i class="bi bi-clock me-1 text-purple"></i>Response Time:</div>
+                    <p class="small text-muted mb-0">Inquiries are logged securely into MongoDB and reviewed promptly.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="col-lg-7">
+            <div class="modern-card p-4 p-md-5">
+                <h4 class="fw-bold mb-4">Send a Message</h4>
+
+                <form action="{{ url_for('contact') }}" method="POST" id="contactForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">Your Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="John Doe" required value="{{ request.form.get('name', session.get('user_name', '')) }}">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">Your Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="john@example.com" required value="{{ request.form.get('email', session.get('user_email', '')) }}">
+                        </div>
+
+                        <div class="col-12">
+                            <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="subject" name="subject" placeholder="Question regarding ML pipeline or prediction results" required value="{{ request.form.get('subject', '') }}">
+                        </div>
+
+                        <div class="col-12">
+                            <label for="message" class="form-label">Message <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="message" name="message" rows="5" placeholder="Write your message here..." required>{{ request.form.get('message', '') }}</textarea>
+                        </div>
+
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="btn btn-purple w-100 justify-content-center py-2 fs-6">
+                                <i class="bi bi-send-fill me-2"></i>Send Message
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

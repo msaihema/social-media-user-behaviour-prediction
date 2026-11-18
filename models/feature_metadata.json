@@ -1,0 +1,75 @@
+{
+    "numerical_features": [
+        "Age",
+        "Daily_Usage_Time (minutes)",
+        "Posts_Per_Day",
+        "Likes_Received_Per_Day",
+        "Comments_Received_Per_Day",
+        "Messages_Sent_Per_Day"
+    ],
+    "categorical_features": [
+        "Gender",
+        "Platform"
+    ],
+    "target_classes": [
+        "Anger",
+        "Anxiety",
+        "Boredom",
+        "Happiness",
+        "Neutral",
+        "Sadness"
+    ],
+    "valid_platforms": [
+        "Facebook",
+        "Instagram",
+        "LinkedIn",
+        "Snapchat",
+        "Telegram",
+        "Twitter",
+        "Whatsapp"
+    ],
+    "valid_genders": [
+        "Female",
+        "Male",
+        "Non-binary"
+    ],
+    "best_model": "XGBoost",
+    "feature_ranges": {
+        "Age": {
+            "min": 21.0,
+            "max": 35.0,
+            "mean": 27.51,
+            "median": 27.5
+        },
+        "Daily_Usage_Time (minutes)": {
+            "min": 40.0,
+            "max": 200.0,
+            "mean": 95.95,
+            "median": 85.0
+        },
+        "Posts_Per_Day": {
+            "min": 1.0,
+            "max": 8.0,
+            "mean": 3.32,
+            "median": 3.0
+        },
+        "Likes_Received_Per_Day": {
+            "min": 5.0,
+            "max": 110.0,
+            "mean": 39.9,
+            "median": 33.0
+        },
+        "Comments_Received_Per_Day": {
+            "min": 2.0,
+            "max": 40.0,
+            "mean": 15.61,
+            "median": 14.0
+        },
+        "Messages_Sent_Per_Day": {
+            "min": 8.0,
+            "max": 50.0,
+            "mean": 22.56,
+            "median": 22.0
+        }
+    }
+}

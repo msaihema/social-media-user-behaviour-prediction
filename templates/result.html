@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result - Social Media User Behaviour Prediction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-10 col-xl-9">
+        <!-- Top Banner -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <div>
+                <a href="{{ url_for('predict') }}" class="text-purple fw-semibold small text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Prediction Form
+                </a>
+                <h2 class="fw-bold mt-1 mb-0">Behaviour Prediction Result</h2>
+            </div>
+            <div class="d-flex gap-2 mt-2 mt-sm-0">
+                <a href="{{ url_for('predict') }}" class="btn btn-purple-outline btn-sm-pill">
+                    <i class="bi bi-plus-circle me-1"></i>New Prediction
+                </a>
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('history') }}" class="btn btn-purple btn-sm-pill">
+                    <i class="bi bi-clock-history me-1"></i>View All History
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Main Outcome Card -->
+        <div class="modern-card p-4 p-md-5 mb-4 position-relative overflow-hidden">
+            <div class="row align-items-center g-4">
+                <div class="col-md-7">
+                    <span class="badge bg-purple-light text-purple px-3 py-1 rounded-pill fw-bold mb-2">
+                        ML Model Output
+                    </span>
+                    <h4 class="text-muted small text-uppercase fw-bold mb-1">Predicted Dominant State</h4>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="badge-emotion badge-{{ prediction.lower() }} fs-4 py-2 px-4 shadow-sm">
+                            <i class="bi {% if prediction == 'Happiness' %}bi-emoji-smile-fill{% elif prediction == 'Neutral' %}bi-emoji-neutral-fill{% elif prediction == 'Anxiety' %}bi-exclamation-triangle-fill{% elif prediction == 'Sadness' %}bi-emoji-frown-fill{% elif prediction == 'Boredom' %}bi-hourglass-split{% else %}bi-fire{% endif %} me-2"></i>
+                            {{ prediction }}
+                        </span>
+                        <div>
+                            <div class="small text-muted">Model Confidence</div>
+                            <h4 class="fw-extrabold text-purple mb-0">{{ confidence }}%</h4>
+                        </div>
+                    </div>
+                    <p class="text-muted mb-3">{{ explanation.summary }}</p>
+
+                    <!-- Activity Tier Badge -->
+                    <div class="d-inline-flex align-items-center gap-2 p-2 px-3 rounded-pill bg-light border">
+                        <span class="small text-muted fw-semibold">Activity Engagement Tier:</span>
+                        <span class="badge badge-activity-{{ activity_tier.lower() }} fw-bold px-3 py-1 rounded-pill">
+                            {{ activity_tier }} Activity
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="bg-lavender p-3 p-md-4 rounded-4 border">
+                        <h6 class="fw-bold text-dark mb-3">
+                            <i class="bi bi-bar-chart-fill text-purple me-1"></i>Class Probability Distribution
+                        </h6>
+                        {% for cls_name, prob in probabilities.items() %}
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="{% if cls_name == prediction %}fw-bold text-purple{% else %}text-muted{% endif %}">
+                                        {{ cls_name }}
+                                    </span>
+                                    <span class="fw-bold {% if cls_name == prediction %}text-purple{% else %}text-muted{% endif %}">
+                                        {{ prob }}%
+                                    </span>
+                                </div>
+                                <div class="metric-progress" style="height: 7px;">
+                                    <div class="metric-bar-fill {% if cls_name != prediction %}bg-secondary opacity-50{% endif %}" style="width: {{ prob }}%;"></div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations & Insights -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="modern-card h-100">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="feature-icon-wrapper mb-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                            <i class="bi bi-lightbulb-fill text-purple"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0">Behavioral Interpretation</h5>
+                    </div>
+                    <p class="text-muted small mb-3">{{ explanation.detailed }}</p>
+                    <div class="bg-purple-light p-3 rounded-3 text-purple small">
+                        <strong><i class="bi bi-info-circle me-1"></i>Data Finding:</strong> {{ explanation.research_note }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="modern-card h-100 card-lavender">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="feature-icon-wrapper mb-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                            <i class="bi bi-heart-pulse-fill text-purple"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0">Personalized Recommendations</h5>
+                    </div>
+                    <ul class="list-unstyled mb-0">
+                        {% for tip in recommendations %}
+                            <li class="d-flex align-items-start gap-2 mb-3">
+                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                                <span class="small text-dark">{{ tip }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Summary Recap -->
+        <div class="modern-card">
+            <h5 class="fw-bold mb-3"><i class="bi bi-card-checklist text-purple me-2"></i>Evaluated Input Parameters</h5>
+            <div class="row g-3 text-center">
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Platform</div>
+                        <strong class="text-dark">{{ input_data.platform }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Daily Time</div>
+                        <strong class="text-dark">{{ input_data.daily_usage_time }} min</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Posts / Day</div>
+                        <strong class="text-dark">{{ input_data.posts_per_day }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Likes / Day</div>
+                        <strong class="text-dark">{{ input_data.likes_received }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Comments / Day</div>
+                        <strong class="text-dark">{{ input_data.comments_received }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Messages Sent</div>
+                        <strong class="text-dark">{{ input_data.messages_sent }}</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Age</div>
+                        <strong class="text-dark">{{ input_data.age }} yrs</strong>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="bg-lavender p-2 rounded-3 border">
+                        <div class="small text-muted">Gender</div>
+                        <strong class="text-dark">{{ input_data.gender }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

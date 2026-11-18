@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Predict - Social Media User Behaviour Prediction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-9 col-xl-8">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <span class="hero-badge">
+                <i class="bi bi-cpu text-purple"></i>
+                <span>Trained ML Pipeline Inference</span>
+            </span>
+            <h2 class="fw-bold mb-2">Predict User Behaviour &amp; Emotional State</h2>
+            <p class="text-muted small">
+                Provide the user's social media interaction metrics below. Our calibrated XGBoost &amp; Random Forest model will evaluate behavioral trends and output predicted emotional patterns and engagement tiers.
+            </p>
+        </div>
+
+        <!-- Presets Box for Quick Testing -->
+        <div class="modern-card card-lavender p-3 mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="small fw-bold text-dark">
+                    <i class="bi bi-magic text-purple me-1"></i>Try Example Profiles (1-Click Autofill):
+                </span>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="preset-btn" onclick="applyPreset('happy_creator')">
+                        <i class="bi bi-emoji-smile me-1 text-success"></i>Active Creator
+                    </button>
+                    <button type="button" class="preset-btn" onclick="applyPreset('neutral_browser')">
+                        <i class="bi bi-briefcase me-1 text-primary"></i>Mindful Professional
+                    </button>
+                    <button type="button" class="preset-btn" onclick="applyPreset('anxious_scroller')">
+                        <i class="bi bi-exclamation-circle me-1 text-warning"></i>High Screen-Time
+                    </button>
+                    <button type="button" class="preset-btn" onclick="applyPreset('reactive_debater')">
+                        <i class="bi bi-fire me-1 text-danger"></i>Debater Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Form -->
+        <div class="modern-card p-4 p-md-5">
+            <form action="{{ url_for('predict') }}" method="POST" id="predictionForm">
+                <div class="row g-4">
+                    <!-- Section 1: Context & Demographics -->
+                    <div class="col-12">
+                        <h5 class="fw-bold text-purple border-bottom pb-2 mb-3">
+                            <i class="bi bi-person-lines-fill me-2"></i>1. Platform &amp; Demographic Context
+                        </h5>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="platform" class="form-label">Primary Social Media Platform <span class="text-danger">*</span></label>
+                        <select class="form-select" id="platform" name="platform" required>
+                            <option value="" disabled {% if not prefill.platform %}selected{% endif %}>Select Platform</option>
+                            <option value="Instagram" {% if prefill.platform == 'Instagram' %}selected{% endif %}>Instagram</option>
+                            <option value="Twitter" {% if prefill.platform == 'Twitter' %}selected{% endif %}>Twitter / X</option>
+                            <option value="Facebook" {% if prefill.platform == 'Facebook' %}selected{% endif %}>Facebook</option>
+                            <option value="LinkedIn" {% if prefill.platform == 'LinkedIn' %}selected{% endif %}>LinkedIn</option>
+                            <option value="Whatsapp" {% if prefill.platform == 'Whatsapp' %}selected{% endif %}>WhatsApp</option>
+                            <option value="Telegram" {% if prefill.platform == 'Telegram' %}selected{% endif %}>Telegram</option>
+                            <option value="Snapchat" {% if prefill.platform == 'Snapchat' %}selected{% endif %}>Snapchat</option>
+                        </select>
+                        <div class="input-hint">The primary application evaluated for interaction.</div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                        <select class="form-select" id="gender" name="gender" required>
+                            <option value="" disabled {% if not prefill.gender %}selected{% endif %}>Select</option>
+                            <option value="Female" {% if prefill.gender == 'Female' %}selected{% endif %}>Female</option>
+                            <option value="Male" {% if prefill.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Non-binary" {% if prefill.gender == 'Non-binary' %}selected{% endif %}>Non-binary</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="age" class="form-label">Age (Years) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="age" name="age" min="13" max="100" placeholder="e.g. 25" value="{{ prefill.age or 25 }}" required>
+                        <div class="input-hint">Range: 13 &ndash; 100</div>
+                    </div>
+
+                    <!-- Section 2: Daily Activity & Screen Time -->
+                    <div class="col-12 mt-4">
+                        <h5 class="fw-bold text-purple border-bottom pb-2 mb-3">
+                            <i class="bi bi-clock me-2"></i>2. Daily Activity &amp; Screen Time
+                        </h5>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="daily_usage_time" class="form-label">Daily Usage Time (Minutes/Day) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="daily_usage_time" name="daily_usage_time" min="5" max="1440" placeholder="e.g. 120" value="{{ prefill.daily_usage_time or 120 }}" required>
+                            <span class="input-group-text bg-white">min/day</span>
+                        </div>
+                        <div class="input-hint">Average active minutes spent on the platform per day.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="posts_per_day" class="form-label">Posts Published Per Day <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="posts_per_day" name="posts_per_day" min="0" max="100" placeholder="e.g. 3" value="{{ prefill.posts_per_day or 2 }}" required>
+                        <div class="input-hint">Photos, updates, tweets, or stories posted daily.</div>
+                    </div>
+
+                    <!-- Section 3: Engagement & Communication -->
+                    <div class="col-12 mt-4">
+                        <h5 class="fw-bold text-purple border-bottom pb-2 mb-3">
+                            <i class="bi bi-chat-dots me-2"></i>3. Engagement &amp; Communication Metrics
+                        </h5>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="likes_received" class="form-label">Likes Received / Day <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="likes_received" name="likes_received" min="0" max="10000" placeholder="e.g. 45" value="{{ prefill.likes_received or 35 }}" required>
+                        <div class="input-hint">Average daily likes &amp; reactions received.</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="comments_received" class="form-label">Comments Received / Day <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="comments_received" name="comments_received" min="0" max="2000" placeholder="e.g. 15" value="{{ prefill.comments_received or 12 }}" required>
+                        <div class="input-hint">Average daily comments received.</div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="messages_sent" class="form-label">Direct Messages Sent / Day <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="messages_sent" name="messages_sent" min="0" max="1000" placeholder="e.g. 20" value="{{ prefill.messages_sent or 18 }}" required>
+                        <div class="input-hint">Average direct chats/messages sent daily.</div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="col-12 mt-4 pt-2">
+                        <button type="submit" id="submitPredictBtn" class="btn btn-purple w-100 justify-content-center py-3 fs-5">
+                            <i class="bi bi-stars me-2"></i>Generate Behaviour Prediction
+                        </button>
+                        <div class="text-center small text-muted mt-2">
+                            <i class="bi bi-shield-check text-success me-1"></i>Secure inference &bull; Evaluated using our trained XGBoost / Random Forest pipeline
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

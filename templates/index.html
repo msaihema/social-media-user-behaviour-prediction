@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Social Media User Behaviour Prediction{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="py-5">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <div class="hero-badge">
+                <i class="bi bi-stars text-purple"></i>
+                <span>Intelligent Behavioral Analytics Engine</span>
+            </div>
+            <h1 class="display-4 fw-extrabold mb-3 lh-sm">
+                Understand Digital Habits with <span class="text-purple">Predictive AI</span>
+            </h1>
+            <p class="lead text-muted mb-4">
+                Analyze screen time, interaction frequencies, and cross-platform engagement to decode user behavioral patterns and emotional well-being states in real time.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('predict') }}" class="btn btn-purple">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>Get Started Now
+                </a>
+                <a href="{{ url_for('about') }}" class="btn btn-purple-outline">
+                    <i class="bi bi-book me-1"></i>Explore Research
+                </a>
+            </div>
+            <div class="d-flex align-items-center gap-4 mt-4 pt-2">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-shield-check text-success fs-5"></i>
+                    <span class="small fw-semibold text-muted">Verified 99.0% Test Accuracy</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-database text-purple fs-5"></i>
+                    <span class="small fw-semibold text-muted">1,000+ Ground-Truth Records</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="modern-card card-lavender p-4 position-relative overflow-hidden">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-white text-purple shadow-sm px-3 py-2 rounded-pill fw-bold">Live AI Inference</span>
+                        <span class="small text-muted">Model: XGBoost / Random Forest</span>
+                    </div>
+                    <span class="badge badge-happiness">
+                        <i class="bi bi-emoji-smile me-1"></i>Happiness Detected
+                    </span>
+                </div>
+
+                <div class="bg-white p-3 rounded-4 shadow-sm mb-3">
+                    <div class="d-flex justify-content-between text-muted small mb-1">
+                        <span>Platform: <strong>Instagram</strong></span>
+                        <span>Daily Time: <strong>165 min</strong></span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>Daily Likes: <strong>85</strong></span>
+                        <span>Messages: <strong>28 sent</strong></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center small mb-1">
+                        <span class="fw-semibold">Classification Confidence</span>
+                        <span class="fw-bold text-purple">98.7%</span>
+                    </div>
+                    <div class="metric-progress">
+                        <div class="metric-bar-fill" style="width: 98.7%;"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 rounded-4 shadow-sm">
+                    <div class="small fw-bold text-dark mb-1"><i class="bi bi-lightbulb text-warning me-1"></i>Behavioral Insight:</div>
+                    <p class="small text-muted mb-0">High reciprocal engagement observed. Active content sharing correlates positively with subjective satisfaction and social connection.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Model Performance Highlights Bar -->
+<section class="py-4 my-4">
+    <div class="modern-card bg-purple-light border-0">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-md-3">
+                <h3 class="fw-extrabold text-purple mb-0">99.0%</h3>
+                <div class="small text-muted fw-semibold">Held-Out Test Accuracy</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <h3 class="fw-extrabold text-purple mb-0">5</h3>
+                <div class="small text-muted fw-semibold">Benchmarked ML Models</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <h3 class="fw-extrabold text-purple mb-0">6</h3>
+                <div class="small text-muted fw-semibold">Behavioral Categories</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <h3 class="fw-extrabold text-purple mb-0">7</h3>
+                <div class="small text-muted fw-semibold">Major Social Platforms</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- What is Social Media User Behaviour Prediction? -->
+<section class="py-5">
+    <div class="text-center max-w-700 mx-auto mb-5" style="max-width: 720px;">
+        <span class="badge bg-purple-light text-purple px-3 py-2 rounded-pill fw-bold mb-2">The Science & Impact</span>
+        <h2 class="fw-bold">Why Predict Social Media User Behaviour?</h2>
+        <p class="text-muted">
+            Modern social networks shape daily habits, productivity, and emotional states. By quantifying digital activity patterns, our machine learning engine detects signs of burnout, overstimulation, or healthy social connection.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="modern-card h-100">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-activity"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Usage Pattern Analysis</h4>
+                <p class="text-muted small">
+                    Tracks daily screen-time minutes, posting cadence, and message volumes to evaluate whether digital behavior is passive consumption or active creation.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="modern-card h-100">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Emotional Well-Being</h4>
+                <p class="text-muted small">
+                    Classifies the dominant emotional state—such as Happiness, Neutral, Anxiety, Boredom, Sadness, or Anger—correlating directly with digital habits.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="modern-card h-100">
+                <div class="feature-icon-wrapper">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h4 class="fw-bold mb-2">Tailored Recommendations</h4>
+                <p class="text-muted small">
+                    Delivers practical, actionable digital wellness recommendations based on your predicted behavioral tier to build mindful social media boundaries.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5 bg-lavender rounded-5 p-4 p-md-5 my-5">
+    <div class="text-center max-w-700 mx-auto mb-5" style="max-width: 680px;">
+        <span class="badge bg-white text-purple shadow-sm px-3 py-2 rounded-pill fw-bold mb-2">Easy 3-Step Process</span>
+        <h2 class="fw-bold">How the Prediction Pipeline Works</h2>
+        <p class="text-muted">From raw digital interaction inputs to granular behavioral insights in milliseconds.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="modern-card h-100 text-center p-4">
+                <div class="step-number mx-auto">1</div>
+                <h5 class="fw-bold mb-2">Input Your Metrics</h5>
+                <p class="text-muted small mb-0">
+                    Enter basic social metrics: primary platform, daily minutes, posts created, likes/comments received, and direct messages sent.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="modern-card h-100 text-center p-4">
+                <div class="step-number mx-auto">2</div>
+                <h5 class="fw-bold mb-2">ML Pipeline Inference</h5>
+                <p class="text-muted small mb-0">
+                    Our pre-trained ensemble model normalizes features, processes categorical encoders, and computes class probability distributions.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="modern-card h-100 text-center p-4">
+                <div class="step-number mx-auto">3</div>
+                <h5 class="fw-bold mb-2">Actionable Results</h5>
+                <p class="text-muted small mb-0">
+                    Receive your predicted behavioral category, confidence breakdown, activity tier badge, and personalized digital wellness guidance.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Key Platform Features -->
+<section class="py-5">
+    <div class="text-center max-w-700 mx-auto mb-5" style="max-width: 700px;">
+        <span class="badge bg-purple-light text-purple px-3 py-2 rounded-pill fw-bold mb-2">Core Features</span>
+        <h2 class="fw-bold">Engineered for Accuracy &amp; Simplicity</h2>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="modern-card h-100">
+                <i class="bi bi-sliders text-purple fs-2 mb-3 d-block"></i>
+                <h5 class="fw-bold">Multi-Platform Compatibility</h5>
+                <p class="text-muted small mb-0">Supports Instagram, Twitter/X, Facebook, LinkedIn, WhatsApp, Telegram, and Snapchat.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="modern-card h-100">
+                <i class="bi bi-pie-chart text-purple fs-2 mb-3 d-block"></i>
+                <h5 class="fw-bold">Calibrated Probabilities</h5>
+                <p class="text-muted small mb-0">Inspect confidence scores for all 6 behavioral classes with visual probability meters.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="modern-card h-100">
+                <i class="bi bi-clock-history text-purple fs-2 mb-3 d-block"></i>
+                <h5 class="fw-bold">Secure Prediction History</h5>
+                <p class="text-muted small mb-0">Store previous predictions in MongoDB to track behavioral shifts over time.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="modern-card h-100">
+                <i class="bi bi-shield-lock text-purple fs-2 mb-3 d-block"></i>
+                <h5 class="fw-bold">Secure Authentication</h5>
+                <p class="text-muted small mb-0">User passwords securely hashed with modern cryptographic salts.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="modern-card h-100">
+                <i class="bi bi-phone text-purple fs-2 mb-3 d-block"></i>
+                <h5 class="fw-bold">Fully Responsive UI</h5>
+                <p class="text-muted small mb-0">Seamless experience optimized for desktop workstations, tablets, and smartphones.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="modern-card h-100">
+                <i class="bi bi-check2-circle text-purple fs-2 mb-3 d-block"></i>
+                <h5 class="fw-bold">Zero Fake Results</h5>
+                <p class="text-muted small mb-0">All predictions generated directly by the fitted machine learning model pipeline.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5 my-4">
+    <div class="modern-card card-lavender text-center p-5 position-relative overflow-hidden">
+        <h2 class="display-6 fw-bold mb-3">Ready to Analyze Your Social Media Behavior?</h2>
+        <p class="lead text-muted mb-4 mx-auto" style="max-width: 650px;">
+            Test the prediction engine right now with your custom metrics or preloaded behavioral presets.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('predict') }}" class="btn btn-purple">
+                <i class="bi bi-cpu me-1"></i>Run Prediction Now
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-purple-outline">
+                <i class="bi bi-person-plus me-1"></i>Create Free Account
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

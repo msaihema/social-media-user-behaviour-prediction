@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Social Media User Behaviour Prediction{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <!-- Top Welcome Banner -->
+    <div class="modern-card card-lavender p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-white text-purple shadow-sm px-3 py-1 rounded-pill fw-bold">User Dashboard</span>
+                    <span class="small text-muted">Account: {{ session.get('user_email') }}</span>
+                </div>
+                <h2 class="fw-bold mb-1">Welcome back, {{ session.get('user_name', 'User') }}! 👋</h2>
+                <p class="text-muted small mb-0">Here is your social media behavioral summary and prediction activity.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{{ url_for('predict') }}" class="btn btn-purple">
+                    <i class="bi bi-plus-circle me-1"></i>New Prediction
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="modern-card text-center p-4 h-100">
+                <div class="feature-icon-wrapper mx-auto mb-2">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <h3 class="fw-extrabold text-purple mb-0">{{ total_predictions }}</h3>
+                <div class="text-muted small fw-semibold">Total Predictions Saved</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="modern-card text-center p-4 h-100">
+                <div class="feature-icon-wrapper mx-auto mb-2">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <h3 class="fw-extrabold text-purple mb-0">{{ avg_usage_time }} <span class="fs-6 fw-normal text-muted">min/day</span></h3>
+                <div class="text-muted small fw-semibold">Average Logged Screen Time</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="modern-card text-center p-4 h-100">
+                <div class="feature-icon-wrapper mx-auto mb-2">
+                    <i class="bi bi-emoji-heart-eyes"></i>
+                </div>
+                <h3 class="fw-extrabold text-purple mb-0">{{ most_frequent_emotion }}</h3>
+                <div class="text-muted small fw-semibold">Most Frequent Behavioral State</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Behavior Distribution & Quick Predict -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="modern-card h-100">
+                <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-purple me-2"></i>Behavior Category Breakdown</h5>
+                {% if emotion_counts %}
+                    <div class="row g-3">
+                        {% for emotion, count in emotion_counts.items() %}
+                            <div class="col-sm-6">
+                                <div class="bg-lavender p-3 rounded-4 border">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="badge badge-{{ emotion.lower() }}">{{ emotion }}</span>
+                                        <span class="fw-bold text-dark">{{ count }} records</span>
+                                    </div>
+                                    <div class="small text-muted">
+                                        {{ ((count / total_predictions) * 100) | round(1) }}% of total predictions
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2 text-muted opacity-50"></i>
+                        <p class="mb-3">No predictions recorded yet.</p>
+                        <a href="{{ url_for('predict') }}" class="btn btn-purple btn-sm-pill">Make Your First Prediction</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="modern-card h-100 card-lavender">
+                <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge text-purple me-2"></i>Quick Action</h5>
+                <p class="text-muted small mb-3">
+                    Analyze your current social media usage patterns in less than a minute using our high-accuracy machine learning model.
+                </p>
+                <div class="bg-white p-3 rounded-4 shadow-sm mb-3">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span class="small fw-semibold">XGBoost &amp; Random Forest Engine</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span class="small fw-semibold">Calibrated Class Confidence</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span class="small fw-semibold">Instant Wellness Advice</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('predict') }}" class="btn btn-purple w-100 justify-content-center">
+                    <i class="bi bi-cpu me-1"></i>Launch Prediction Form
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions Table -->
+    <div class="modern-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-purple me-2"></i>Recent Predictions</h5>
+            <a href="{{ url_for('history') }}" class="text-purple fw-semibold small text-decoration-none">View All History &rarr;</a>
+        </div>
+
+        {% if recent_predictions %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Date &amp; Time</th>
+                            <th scope="col">Platform</th>
+                            <th scope="col">Daily Time</th>
+                            <th scope="col">Interactions (P / L / C / M)</th>
+                            <th scope="col">Predicted State</th>
+                            <th scope="col">Confidence</th>
+                            <th scope="col" class="text-end">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_predictions %}
+                            <tr>
+                                <td class="small text-muted">{{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at else 'Recent' }}</td>
+                                <td><span class="badge bg-light text-dark border">{{ p.platform }}</span></td>
+                                <td><strong>{{ p.daily_usage_time }}</strong> min</td>
+                                <td class="small text-muted">{{ p.posts_per_day }}p &bull; {{ p.likes_received }}l &bull; {{ p.comments_received }}c &bull; {{ p.messages_sent }}m</td>
+                                <td>
+                                    <span class="badge badge-{{ p.prediction.lower() }}">
+                                        {{ p.prediction }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="metric-progress flex-grow-1" style="width: 60px;">
+                                            <div class="metric-bar-fill" style="width: {{ p.confidence }}%;"></div>
+                                        </div>
+                                        <span class="small fw-bold">{{ p.confidence }}%</span>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('result', pred_id=p._id) }}" class="btn btn-purple-outline btn-sm-pill py-1 px-2">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4 text-muted small">
+                No recent predictions found. Click "New Prediction" above to generate your first analysis.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
