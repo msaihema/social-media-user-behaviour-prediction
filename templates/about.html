@@ -76,8 +76,8 @@
             <div class="col-md-3 text-center">
                 <div class="bg-white p-3 rounded-4 shadow-sm h-100">
                     <i class="bi bi-cpu text-purple fs-2 mb-2 d-block"></i>
-                    <h6 class="fw-bold mb-1">&gt;80% Accuracy Goal</h6>
-                    <p class="text-muted small mb-0">Benchmark 5 distinct algorithms and verify test accuracy on genuinely held-out test data.</p>
+                    <h6 class="fw-bold mb-1">Honest ML Benchmark</h6>
+                    <p class="text-muted small mb-0">Benchmark 5 distinct algorithms on 200 deduplicated records with Platt scaling calibration.</p>
                 </div>
             </div>
             <div class="col-md-3 text-center">
@@ -95,9 +95,9 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
             <div>
                 <h3 class="fw-bold mb-1">Machine Learning Model Comparison</h3>
-                <p class="text-muted small mb-0">Stratified 80/20 train/test partition (800 train / 200 test samples) with 5-Fold Cross Validation.</p>
+                <p class="text-muted small mb-0">Evaluated on verified deduplicated data (200 records: 160 train / 40 held-out test samples) with 5-Fold Cross Validation.</p>
             </div>
-            <span class="badge bg-purple-light text-purple px-3 py-2 rounded-pill fw-bold">Verified Zero Leakage</span>
+            <span class="badge bg-purple-light text-purple px-3 py-2 rounded-pill fw-bold">Audit Verified &bull; Zero Leakage</span>
         </div>
 
         <div class="table-responsive">
@@ -109,49 +109,57 @@
                         <th scope="col" class="text-center">5-Fold CV Acc</th>
                         <th scope="col" class="text-center">Test Acc</th>
                         <th scope="col" class="text-center">Macro F1</th>
-                        <th scope="col" class="text-center">Target &gt;80%</th>
+                        <th scope="col" class="text-center">Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td><strong>Logistic Regression</strong> <span class="badge bg-light text-dark ms-1">Linear Baseline</span></td>
-                        <td class="text-center">62.38%</td>
-                        <td class="text-center">59.50% &plusmn; 5.95%</td>
-                        <td class="text-center">53.00%</td>
-                        <td class="text-center">51.98%</td>
-                        <td class="text-center"><span class="badge bg-secondary">Below Target</span></td>
+                        <td class="text-center">61.25%</td>
+                        <td class="text-center">47.50% &plusmn; 11.42%</td>
+                        <td class="text-center">50.00%</td>
+                        <td class="text-center">43.37%</td>
+                        <td class="text-center"><span class="badge bg-secondary">Underfitting</span></td>
                     </tr>
                     <tr>
                         <td><strong>Decision Tree</strong> <span class="badge bg-light text-dark ms-1">Tree Baseline (depth=6)</span></td>
-                        <td class="text-center">72.50%</td>
-                        <td class="text-center">75.63% &plusmn; 1.98%</td>
-                        <td class="text-center">68.50%</td>
-                        <td class="text-center">68.17%</td>
-                        <td class="text-center"><span class="badge bg-secondary">Below Target</span></td>
+                        <td class="text-center">76.25%</td>
+                        <td class="text-center">51.88% &plusmn; 6.43%</td>
+                        <td class="text-center">50.00%</td>
+                        <td class="text-center">49.72%</td>
+                        <td class="text-center"><span class="badge bg-secondary">High Variance</span></td>
                     </tr>
                     <tr>
                         <td><strong>Random Forest</strong> <span class="badge bg-light text-dark ms-1">Bagging Ensemble</span></td>
                         <td class="text-center">100.00%</td>
-                        <td class="text-center">98.62% &plusmn; 0.61%</td>
-                        <td class="text-center fw-bold text-success">98.00%</td>
-                        <td class="text-center">98.00%</td>
-                        <td class="text-center"><span class="badge bg-success">Passed &gt;80%</span></td>
+                        <td class="text-center">66.88% &plusmn; 5.80%</td>
+                        <td class="text-center fw-bold text-dark">70.00%</td>
+                        <td class="text-center">69.21%</td>
+                        <td class="text-center"><span class="badge bg-info text-dark">Competitive</span></td>
                     </tr>
                     <tr>
                         <td><strong>Gradient Boosting</strong> <span class="badge bg-light text-dark ms-1">Sequential Boosting</span></td>
                         <td class="text-center">100.00%</td>
-                        <td class="text-center">97.88% &plusmn; 0.85%</td>
-                        <td class="text-center fw-bold text-success">98.00%</td>
-                        <td class="text-center">98.00%</td>
-                        <td class="text-center"><span class="badge bg-success">Passed &gt;80%</span></td>
+                        <td class="text-center">68.12% &plusmn; 9.35%</td>
+                        <td class="text-center">62.50%</td>
+                        <td class="text-center">61.22%</td>
+                        <td class="text-center"><span class="badge bg-secondary">Moderate</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>XGBoost (Uncalibrated)</strong> <span class="badge bg-light text-dark ms-1">Base Classifier</span></td>
+                        <td class="text-center">100.00%</td>
+                        <td class="text-center fw-bold text-purple">71.88% &plusmn; 8.15%</td>
+                        <td class="text-center fw-bold text-success fs-6">75.00%</td>
+                        <td class="text-center fw-bold text-success fs-6">75.23%</td>
+                        <td class="text-center"><span class="badge bg-success">Top Raw Acc</span></td>
                     </tr>
                     <tr class="table-primary" style="background-color: var(--primary-light) !important;">
-                        <td><strong>XGBoost (Best Model)</strong> <span class="badge bg-purple text-white ms-1" style="background-color: var(--primary-color);">Selected Deploy</span></td>
+                        <td><strong>Calibrated XGBoost (Sigmoid)</strong> <span class="badge bg-purple text-white ms-1" style="background-color: var(--primary-color);">Deployed Model</span></td>
                         <td class="text-center">100.00%</td>
-                        <td class="text-center">98.00% &plusmn; 1.08%</td>
-                        <td class="text-center fw-bold text-purple fs-6">99.00%</td>
-                        <td class="text-center fw-bold text-purple fs-6">99.00%</td>
-                        <td class="text-center"><span class="badge bg-success"><i class="bi bi-trophy-fill me-1"></i>Best Model</span></td>
+                        <td class="text-center">71.88% &plusmn; 8.15%</td>
+                        <td class="text-center fw-bold text-purple fs-6">70.00%</td>
+                        <td class="text-center fw-bold text-purple fs-6">69.74%</td>
+                        <td class="text-center"><span class="badge bg-purple text-white" style="background-color: var(--primary-color);"><i class="bi bi-shield-check me-1"></i>Calibrated</span></td>
                     </tr>
                 </tbody>
             </table>
@@ -167,12 +175,12 @@
                     The ground-truth target is <strong>Dominant Emotion / Behavioral Mood</strong> directly provided in the original open dataset:
                 </p>
                 <div class="row g-2 small">
-                    <div class="col-6"><span class="badge badge-happiness w-100 py-2">Happiness (186 users)</span></div>
-                    <div class="col-6"><span class="badge badge-neutral w-100 py-2">Neutral (184 users)</span></div>
-                    <div class="col-6"><span class="badge badge-anxiety w-100 py-2">Anxiety (156 users)</span></div>
-                    <div class="col-6"><span class="badge badge-sadness w-100 py-2">Sadness (146 users)</span></div>
-                    <div class="col-6"><span class="badge badge-boredom w-100 py-2">Boredom (130 users)</span></div>
-                    <div class="col-6"><span class="badge badge-anger w-100 py-2">Anger (122 users)</span></div>
+                    <div class="col-6"><span class="badge badge-happiness w-100 py-2">Happiness (40 unique users)</span></div>
+                    <div class="col-6"><span class="badge badge-neutral w-100 py-2">Neutral (40 unique users)</span></div>
+                    <div class="col-6"><span class="badge badge-anxiety w-100 py-2">Anxiety (34 unique users)</span></div>
+                    <div class="col-6"><span class="badge badge-sadness w-100 py-2">Sadness (32 unique users)</span></div>
+                    <div class="col-6"><span class="badge badge-boredom w-100 py-2">Boredom (28 unique users)</span></div>
+                    <div class="col-6"><span class="badge badge-anger w-100 py-2">Anger (26 unique users)</span></div>
                 </div>
             </div>
         </div>

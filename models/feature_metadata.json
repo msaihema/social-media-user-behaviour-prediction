@@ -33,7 +33,8 @@
         "Male",
         "Non-binary"
     ],
-    "best_model": "XGBoost",
+    "best_model": "Calibrated XGBoost (Sigmoid Platt Scaling)",
+    "total_unique_records": 200,
     "feature_ranges": {
         "Age": {
             "min": 21.0,
@@ -50,26 +51,26 @@
         "Posts_Per_Day": {
             "min": 1.0,
             "max": 8.0,
-            "mean": 3.32,
+            "mean": 3.29,
             "median": 3.0
         },
         "Likes_Received_Per_Day": {
             "min": 5.0,
             "max": 110.0,
-            "mean": 39.9,
-            "median": 33.0
+            "mean": 38.05,
+            "median": 30.0
         },
         "Comments_Received_Per_Day": {
             "min": 2.0,
             "max": 40.0,
-            "mean": 15.61,
-            "median": 14.0
+            "mean": 13.97,
+            "median": 12.0
         },
         "Messages_Sent_Per_Day": {
             "min": 8.0,
             "max": 50.0,
-            "mean": 22.56,
-            "median": 22.0
+            "mean": 22.4,
+            "median": 21.0
         }
     }
 }

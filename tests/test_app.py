@@ -1,12 +1,14 @@
 """
 Automated Test Suite for Social Media User Behaviour Prediction Website
-Tests model inference, Flask routes, authentication, database storage, and input validation.
+Tests model inference, Flask routes, authentication, database storage, input validation,
+deduplication integrity, and probability calibration.
 """
 
 import os
 import unittest
 import json
 import pandas as pd
+import numpy as np
 from app import app, full_pipeline, le, users_col, predictions_col, contacts_col
 
 class SocialMediaAppTestCase(unittest.TestCase):
@@ -97,7 +99,7 @@ class SocialMediaAppTestCase(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Behaviour Prediction Result', response.data)
-        self.assertIn(b'Model Confidence', response.data)
+        self.assertIn(b'Calibrated Probability', response.data)
         self.assertIn(b'Class Probability Distribution', response.data)
         self.assertIn(b'Personalized Recommendations', response.data)
 
@@ -126,7 +128,7 @@ class SocialMediaAppTestCase(unittest.TestCase):
         res = self.client.post('/contact', data={
             'name': 'Tester',
             'email': 'tester@example.com',
-            'subject': 'Inquiry about XGBoost Model',
+            'subject': 'Inquiry about Calibrated Model',
             'message': 'Testing contact submission logging.'
         }, follow_redirects=True)
         self.assertEqual(res.status_code, 200)
@@ -157,6 +159,73 @@ class SocialMediaAppTestCase(unittest.TestCase):
         self.assertIn('prediction', pred_data)
         self.assertIn('confidence', pred_data)
         self.assertIn('probabilities', pred_data)
+
+    def test_08_duplicate_prevention_dataset_integrity(self):
+        """Test that deduplicated dataset exists, has exactly 200 records, and 0 duplicate profiles."""
+        dedup_path = os.path.join('dataset', 'deduplicated_dataset.csv')
+        self.assertTrue(os.path.exists(dedup_path), "deduplicated_dataset.csv must exist")
+
+        df_dedup = pd.read_csv(dedup_path)
+        self.assertEqual(len(df_dedup), 200, "Deduplicated dataset must contain exactly 200 unique records")
+
+        feature_cols = [
+            'Age', 'Gender', 'Platform', 'Daily_Usage_Time (minutes)',
+            'Posts_Per_Day', 'Likes_Received_Per_Day', 'Comments_Received_Per_Day',
+            'Messages_Sent_Per_Day'
+        ]
+        duplicates_count = df_dedup.duplicated(subset=feature_cols).sum()
+        self.assertEqual(duplicates_count, 0, "Deduplicated dataset must contain 0 duplicate feature vectors")
+
+        # Check target class counts
+        class_counts = df_dedup['Dominant_Emotion'].value_counts()
+        self.assertEqual(len(class_counts), 6, "Dataset must cover all 6 dominant emotions")
+        self.assertTrue((class_counts >= 20).all(), "Each class must have at least 20 samples in the verified dataset")
+
+    def test_09_probability_calibration_properties(self):
+        """Test probability calibration: sums to 1.0, non-negative, and no overconfident saturation."""
+        sample_df = pd.DataFrame([{
+            'Age': 28,
+            'Daily_Usage_Time (minutes)': 100.0,
+            'Posts_Per_Day': 2.0,
+            'Likes_Received_Per_Day': 25.0,
+            'Comments_Received_Per_Day': 10.0,
+            'Messages_Sent_Per_Day': 15.0,
+            'Gender': 'Male',
+            'Platform': 'Facebook'
+        }])
+
+        probs = full_pipeline.predict_proba(sample_df)[0]
+        # Must be a valid probability vector
+        self.assertEqual(len(probs), 6)
+        self.assertTrue((probs >= 0.0).all(), "All probabilities must be non-negative")
+        self.assertTrue((probs <= 1.0).all(), "All probabilities must be <= 1.0")
+        self.assertAlmostEqual(float(np.sum(probs)), 1.0, places=4, msg="Probabilities must sum to 1.0")
+
+        # With Platt scaling calibration on a 6-class ambiguous profile, max confidence should reflect true uncertainty (< 90%)
+        max_prob = float(np.max(probs))
+        self.assertLess(max_prob, 0.90, "Calibrated probabilities should avoid unrealistic 99%+ spikes on ambiguous cases")
+
+    def test_10_target_support_and_metrics_integrity(self):
+        """Test that model_metrics.json contains genuine, non-fabricated metrics for deduplicated data."""
+        metrics_path = os.path.join('models', 'model_metrics.json')
+        self.assertTrue(os.path.exists(metrics_path))
+
+        with open(metrics_path, 'r') as f:
+            data = json.load(f)
+
+        self.assertIn('best_model', data)
+        self.assertIn('model_comparisons', data)
+        self.assertIn('target_support_investigation', data)
+
+        comparisons = data['model_comparisons']
+        for m_name, res in comparisons.items():
+            self.assertIn('train_accuracy', res)
+            self.assertIn('cv_mean_accuracy', res)
+            self.assertIn('test_accuracy', res)
+            self.assertIn('macro_f1', res)
+            self.assertIn('confusion_matrix', res)
+            # Ensure no fabricated 99% test accuracy on deduplicated data
+            self.assertLessEqual(res['test_accuracy'], 0.85, f"Test accuracy for {m_name} must not be inflated/fabricated")
 
 if __name__ == '__main__':
     unittest.main()
