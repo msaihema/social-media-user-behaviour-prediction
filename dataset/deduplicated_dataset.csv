@@ -1,201 +1,201 @@
-User_ID,Age,Daily_Usage_Time (minutes),Posts_Per_Day,Likes_Received_Per_Day,Comments_Received_Per_Day,Messages_Sent_Per_Day,Gender,Platform,Dominant_Emotion
-1,25.0,120.0,3.0,45.0,10.0,12.0,Female,Instagram,Happiness
-2,30.0,90.0,5.0,20.0,25.0,30.0,Male,Twitter,Anger
-3,22.0,60.0,2.0,15.0,5.0,20.0,Non-binary,Facebook,Neutral
-4,28.0,200.0,8.0,100.0,30.0,50.0,Female,Instagram,Anxiety
-5,33.0,45.0,1.0,5.0,2.0,10.0,Male,LinkedIn,Boredom
-6,21.0,150.0,4.0,60.0,15.0,25.0,Male,Instagram,Happiness
-7,27.0,85.0,3.0,30.0,10.0,18.0,Female,Twitter,Anger
-8,24.0,110.0,6.0,25.0,12.0,22.0,Non-binary,Facebook,Sadness
-9,29.0,55.0,2.0,10.0,3.0,8.0,Female,LinkedIn,Neutral
-10,31.0,170.0,5.0,80.0,20.0,35.0,Male,Instagram,Happiness
-11,23.0,75.0,4.0,35.0,7.0,20.0,Female,Twitter,Anxiety
-12,26.0,95.0,3.0,20.0,10.0,18.0,Non-binary,Facebook,Sadness
-13,34.0,65.0,1.0,12.0,4.0,15.0,Male,LinkedIn,Boredom
-14,22.0,180.0,7.0,90.0,25.0,40.0,Female,Instagram,Happiness
-15,28.0,100.0,6.0,40.0,23.0,28.0,Male,Twitter,Anger
-16,21.0,40.0,1.0,5.0,2.0,10.0,Non-binary,Facebook,Neutral
-17,35.0,125.0,4.0,55.0,18.0,30.0,Female,Instagram,Anxiety
-18,27.0,90.0,3.0,33.0,15.0,25.0,Male,Twitter,Sadness
-19,23.0,50.0,1.0,8.0,3.0,12.0,Non-binary,LinkedIn,Neutral
-20,32.0,140.0,5.0,70.0,22.0,33.0,Female,Instagram,Happiness
-21,26.0,75.0,2.0,25.0,10.0,18.0,Male,Facebook,Anxiety
-22,24.0,105.0,4.0,28.0,14.0,20.0,Female,Twitter,Anger
-23,29.0,60.0,2.0,11.0,5.0,17.0,Male,LinkedIn,Boredom
-24,33.0,190.0,8.0,95.0,26.0,45.0,Non-binary,Instagram,Happiness
-25,22.0,70.0,3.0,20.0,12.0,15.0,Female,Twitter,Sadness
-26,31.0,80.0,2.0,18.0,8.0,21.0,Male,Facebook,Neutral
-27,27.0,55.0,1.0,9.0,2.0,11.0,Non-binary,LinkedIn,Anxiety
-28,25.0,160.0,6.0,85.0,19.0,32.0,Female,Instagram,Happiness
-29,30.0,90.0,4.0,38.0,17.0,24.0,Male,Twitter,Anger
-30,26.0,45.0,1.0,6.0,3.0,10.0,Non-binary,Facebook,Sadness
-31,34.0,65.0,2.0,13.0,4.0,14.0,Female,LinkedIn,Boredom
-32,28.0,145.0,5.0,75.0,20.0,35.0,Male,Instagram,Happiness
-33,23.0,70.0,3.0,27.0,11.0,18.0,Non-binary,Twitter,Neutral
-34,21.0,130.0,6.0,88.0,15.0,30.0,Female,Instagram,Sadness
-35,29.0,65.0,2.0,22.0,8.0,20.0,Male,Facebook,Anxiety
-36,24.0,55.0,1.0,10.0,5.0,11.0,Non-binary,LinkedIn,Boredom
-37,33.0,170.0,7.0,90.0,25.0,40.0,Female,Instagram,Happiness
-38,27.0,85.0,4.0,35.0,15.0,20.0,Male,Twitter,Anger
-39,22.0,115.0,3.0,55.0,12.0,25.0,Female,Instagram,Neutral
-40,28.0,100.0,2.0,18.0,10.0,22.0,Non-binary,Facebook,Anxiety
-41,31.0,45.0,1.0,6.0,2.0,9.0,Male,LinkedIn,Sadness
-42,25.0,150.0,6.0,80.0,18.0,30.0,Female,Instagram,Happiness
-43,29.0,95.0,4.0,40.0,20.0,22.0,Male,Twitter,Anger
-44,23.0,105.0,2.0,20.0,8.0,18.0,Non-binary,Facebook,Neutral
-45,35.0,60.0,1.0,12.0,5.0,14.0,Female,LinkedIn,Boredom
-46,30.0,175.0,7.0,85.0,23.0,38.0,Male,Instagram,Happiness
-47,21.0,90.0,3.0,33.0,12.0,20.0,Female,Twitter,Sadness
-48,26.0,75.0,2.0,28.0,11.0,18.0,Non-binary,Facebook,Anxiety
-49,32.0,130.0,5.0,70.0,19.0,31.0,Male,Instagram,Neutral
-50,28.0,55.0,1.0,8.0,4.0,10.0,Female,LinkedIn,Boredom
-51,27.0,165.0,6.0,78.0,22.0,27.0,Male,Instagram,Happiness
-52,24.0,75.0,3.0,29.0,15.0,19.0,Female,Twitter,Anger
-53,29.0,85.0,2.0,25.0,7.0,20.0,Non-binary,Facebook,Neutral
-54,33.0,145.0,4.0,60.0,18.0,35.0,Female,Instagram,Sadness
-55,31.0,60.0,1.0,10.0,3.0,17.0,Male,LinkedIn,Anxiety
-56,22.0,70.0,2.0,40.0,8.0,21.0,Female,Whatsapp,Anxiety
-57,25.0,90.0,3.0,20.0,10.0,22.0,Male,Telegram,Boredom
-58,29.0,50.0,2.0,15.0,5.0,18.0,Non-binary,Snapchat,Sadness
-59,28.0,95.0,4.0,45.0,20.0,25.0,Female,Twitter,Happiness
-60,27.0,60.0,1.0,10.0,4.0,15.0,Male,Facebook,Boredom
-61,30.0,175.0,6.0,70.0,23.0,33.0,Female,Instagram,Happiness
-62,23.0,70.0,3.0,20.0,8.0,18.0,Male,Whatsapp,Anger
-63,34.0,80.0,2.0,18.0,7.0,20.0,Non-binary,Telegram,Neutral
-64,26.0,120.0,4.0,50.0,15.0,30.0,Female,Snapchat,Anxiety
-65,25.0,90.0,6.0,40.0,12.0,26.0,Male,Twitter,Sadness
-66,29.0,60.0,1.0,8.0,2.0,12.0,Non-binary,Facebook,Boredom
-67,28.0,165.0,5.0,75.0,18.0,35.0,Male,Instagram,Happiness
-68,31.0,65.0,2.0,25.0,8.0,20.0,Female,Whatsapp,Neutral
-69,27.0,105.0,3.0,45.0,15.0,28.0,Male,Telegram,Anxiety
-70,22.0,75.0,2.0,18.0,6.0,20.0,Non-binary,Snapchat,Sadness
-71,24.0,140.0,4.0,60.0,18.0,30.0,Female,Instagram,Happiness
-72,35.0,70.0,1.0,12.0,7.0,10.0,Male,Twitter,Boredom
-73,21.0,55.0,3.0,15.0,5.0,12.0,Non-binary,Facebook,Neutral
-74,29.0,90.0,2.0,20.0,9.0,22.0,Female,Whatsapp,Anger
-75,25.0,80.0,4.0,28.0,11.0,25.0,Male,Telegram,Neutral
-76,28.0,115.0,3.0,36.0,12.0,27.0,Non-binary,Snapchat,Anxiety
-77,32.0,155.0,6.0,72.0,20.0,38.0,Female,Instagram,Happiness
-78,26.0,75.0,2.0,22.0,10.0,18.0,Male,Twitter,Sadness
-79,33.0,65.0,1.0,12.0,5.0,14.0,Non-binary,Facebook,Anxiety
-80,27.0,90.0,4.0,35.0,14.0,20.0,Female,Whatsapp,Neutral
-81,31.0,50.0,2.0,18.0,6.0,12.0,Male,Telegram,Sadness
-82,24.0,85.0,3.0,30.0,13.0,18.0,Non-binary,Snapchat,Happiness
-83,34.0,120.0,5.0,55.0,19.0,25.0,Female,Instagram,Anger
-84,22.0,70.0,1.0,20.0,5.0,22.0,Male,Twitter,Neutral
-85,29.0,75.0,2.0,18.0,8.0,20.0,Non-binary,Facebook,Boredom
-86,28.0,100.0,4.0,35.0,12.0,26.0,Female,Whatsapp,Anxiety
-87,31.0,85.0,3.0,40.0,15.0,28.0,Male,Telegram,Sadness
-88,21.0,60.0,1.0,15.0,5.0,12.0,Non-binary,Snapchat,Neutral
-89,25.0,170.0,6.0,78.0,22.0,33.0,Female,Instagram,Happiness
-90,30.0,70.0,2.0,28.0,10.0,20.0,Male,Twitter,Anxiety
-91,27.0,50.0,1.0,8.0,2.0,10.0,Non-binary,Facebook,Boredom
-92,32.0,105.0,4.0,50.0,18.0,25.0,Female,Whatsapp,Anger
-93,24.0,75.0,3.0,33.0,13.0,22.0,Male,Telegram,Neutral
-94,29.0,95.0,2.0,20.0,7.0,28.0,Female,Snapchat,Sadness
-95,26.0,150.0,5.0,65.0,20.0,30.0,Male,Instagram,Anxiety
-96,33.0,85.0,4.0,30.0,13.0,18.0,Non-binary,Twitter,Boredom
-97,22.0,70.0,1.0,12.0,5.0,10.0,Female,Facebook,Neutral
-98,35.0,110.0,3.0,45.0,20.0,25.0,Male,Whatsapp,Happiness
-99,28.0,60.0,2.0,15.0,6.0,18.0,Non-binary,Telegram,Anger
-100,27.0,120.0,4.0,38.0,13.0,22.0,Female,Snapchat,Neutral
-101,25.0,120.0,5.0,50.0,20.0,25.0,Female,Instagram,Happiness
-102,30.0,90.0,4.0,30.0,20.0,22.0,Male,Twitter,Anger
-103,22.0,60.0,2.0,20.0,10.0,15.0,Non-binary,Facebook,Neutral
-104,28.0,200.0,8.0,110.0,40.0,45.0,Female,Instagram,Anxiety
-105,33.0,45.0,1.0,10.0,5.0,12.0,Male,LinkedIn,Boredom
-106,21.0,150.0,5.0,65.0,25.0,30.0,Male,Instagram,Happiness
-107,27.0,85.0,3.0,40.0,18.0,20.0,Female,Twitter,Anger
-108,24.0,110.0,6.0,35.0,16.0,25.0,Non-binary,Facebook,Sadness
-109,29.0,55.0,2.0,15.0,5.0,10.0,Female,LinkedIn,Neutral
-110,31.0,170.0,7.0,90.0,35.0,40.0,Male,Instagram,Happiness
-111,23.0,75.0,4.0,45.0,20.0,25.0,Female,Twitter,Anxiety
-112,26.0,95.0,3.0,30.0,14.0,18.0,Non-binary,Facebook,Sadness
-113,34.0,65.0,1.0,14.0,6.0,15.0,Male,LinkedIn,Boredom
-114,22.0,180.0,8.0,100.0,38.0,45.0,Female,Instagram,Happiness
-115,28.0,100.0,6.0,50.0,30.0,29.0,Male,Twitter,Anger
-116,21.0,40.0,1.0,10.0,4.0,12.0,Non-binary,Facebook,Neutral
-117,35.0,125.0,5.0,65.0,22.0,28.0,Female,Instagram,Anxiety
-118,27.0,90.0,3.0,40.0,16.0,24.0,Male,Twitter,Sadness
-119,23.0,50.0,1.0,12.0,6.0,12.0,Non-binary,LinkedIn,Neutral
-120,32.0,140.0,6.0,75.0,28.0,30.0,Female,Instagram,Happiness
-121,26.0,75.0,2.0,30.0,14.0,20.0,Male,Facebook,Anxiety
-122,24.0,105.0,4.0,35.0,20.0,23.0,Female,Twitter,Anger
-123,29.0,60.0,2.0,17.0,8.0,15.0,Male,LinkedIn,Boredom
-124,33.0,190.0,8.0,105.0,36.0,50.0,Non-binary,Instagram,Happiness
-125,22.0,70.0,3.0,25.0,16.0,15.0,Female,Twitter,Sadness
-126,31.0,80.0,2.0,20.0,10.0,20.0,Male,Facebook,Neutral
-127,27.0,55.0,1.0,12.0,5.0,11.0,Non-binary,LinkedIn,Anxiety
-128,25.0,160.0,6.0,85.0,26.0,30.0,Female,Instagram,Happiness
-129,30.0,90.0,4.0,43.0,19.0,24.0,Male,Twitter,Anger
-130,26.0,45.0,1.0,8.0,4.0,12.0,Non-binary,Facebook,Sadness
-131,34.0,65.0,2.0,17.0,5.0,14.0,Female,LinkedIn,Boredom
-132,28.0,145.0,7.0,80.0,30.0,35.0,Male,Instagram,Happiness
-133,23.0,70.0,3.0,30.0,14.0,18.0,Non-binary,Twitter,Neutral
-134,21.0,130.0,6.0,95.0,22.0,28.0,Female,Instagram,Sadness
-135,29.0,65.0,2.0,27.0,11.0,22.0,Male,Facebook,Anxiety
-136,24.0,55.0,1.0,11.0,6.0,11.0,Non-binary,LinkedIn,Boredom
-137,33.0,170.0,7.0,95.0,30.0,38.0,Female,Instagram,Happiness
-138,27.0,85.0,4.0,45.0,18.0,24.0,Male,Twitter,Anger
-139,22.0,115.0,3.0,60.0,17.0,30.0,Female,Instagram,Neutral
-140,28.0,100.0,2.0,22.0,12.0,25.0,Non-binary,Facebook,Anxiety
-141,31.0,45.0,1.0,9.0,4.0,10.0,Male,LinkedIn,Sadness
-142,25.0,150.0,6.0,90.0,26.0,30.0,Female,Instagram,Happiness
-143,29.0,95.0,4.0,50.0,22.0,22.0,Male,Twitter,Anger
-144,23.0,105.0,2.0,25.0,12.0,18.0,Non-binary,Facebook,Neutral
-145,35.0,60.0,1.0,15.0,7.0,14.0,Female,LinkedIn,Boredom
-146,30.0,175.0,7.0,100.0,33.0,38.0,Male,Instagram,Happiness
-147,21.0,90.0,3.0,37.0,14.0,20.0,Female,Twitter,Sadness
-148,26.0,75.0,2.0,30.0,12.0,18.0,Non-binary,Facebook,Anxiety
-149,32.0,130.0,5.0,80.0,28.0,31.0,Male,Instagram,Neutral
-150,28.0,55.0,1.0,12.0,6.0,10.0,Female,LinkedIn,Boredom
-151,27.0,165.0,6.0,85.0,30.0,28.0,Male,Instagram,Happiness
-152,24.0,75.0,3.0,33.0,18.0,19.0,Female,Twitter,Anger
-153,29.0,85.0,2.0,27.0,9.0,20.0,Non-binary,Facebook,Neutral
-154,33.0,145.0,4.0,65.0,23.0,35.0,Female,Instagram,Sadness
-155,31.0,60.0,1.0,15.0,7.0,17.0,Male,LinkedIn,Anxiety
-156,22.0,70.0,2.0,42.0,10.0,21.0,Female,Whatsapp,Anxiety
-157,25.0,90.0,3.0,22.0,11.0,22.0,Male,Telegram,Boredom
-158,29.0,50.0,2.0,18.0,7.0,18.0,Non-binary,Snapchat,Sadness
-159,28.0,95.0,4.0,48.0,22.0,25.0,Female,Twitter,Happiness
-160,27.0,60.0,1.0,12.0,5.0,15.0,Male,Facebook,Boredom
-161,30.0,175.0,6.0,72.0,30.0,33.0,Female,Instagram,Happiness
-162,23.0,70.0,3.0,22.0,10.0,18.0,Male,Whatsapp,Anger
-163,34.0,80.0,2.0,21.0,8.0,20.0,Non-binary,Telegram,Neutral
-164,26.0,120.0,4.0,55.0,18.0,30.0,Female,Snapchat,Anxiety
-165,25.0,90.0,6.0,42.0,14.0,26.0,Male,Twitter,Sadness
-166,29.0,60.0,1.0,12.0,4.0,12.0,Non-binary,Facebook,Boredom
-167,28.0,165.0,5.0,78.0,23.0,35.0,Male,Instagram,Happiness
-168,31.0,65.0,2.0,27.0,10.0,20.0,Female,Whatsapp,Neutral
-169,27.0,105.0,3.0,48.0,20.0,28.0,Male,Telegram,Anxiety
-170,22.0,75.0,2.0,21.0,8.0,20.0,Non-binary,Snapchat,Sadness
-171,24.0,140.0,4.0,65.0,22.0,30.0,Female,Instagram,Happiness
-172,35.0,70.0,1.0,13.0,8.0,10.0,Male,Twitter,Boredom
-173,21.0,55.0,3.0,17.0,7.0,12.0,Non-binary,Facebook,Neutral
-174,29.0,90.0,2.0,24.0,12.0,22.0,Female,Whatsapp,Anger
-175,25.0,80.0,4.0,30.0,13.0,25.0,Male,Telegram,Neutral
-176,28.0,115.0,3.0,38.0,18.0,27.0,Non-binary,Snapchat,Anxiety
-177,32.0,155.0,6.0,75.0,25.0,38.0,Female,Instagram,Happiness
-178,26.0,75.0,2.0,23.0,12.0,18.0,Male,Twitter,Sadness
-179,33.0,65.0,1.0,13.0,7.0,14.0,Non-binary,Facebook,Anxiety
-180,27.0,90.0,4.0,37.0,18.0,20.0,Female,Whatsapp,Neutral
-181,31.0,50.0,2.0,20.0,10.0,12.0,Male,Telegram,Sadness
-182,24.0,85.0,3.0,33.0,20.0,18.0,Non-binary,Snapchat,Happiness
-183,34.0,120.0,5.0,60.0,25.0,25.0,Female,Instagram,Anger
-184,22.0,70.0,1.0,22.0,7.0,22.0,Male,Twitter,Neutral
-185,29.0,75.0,2.0,20.0,8.0,20.0,Non-binary,Facebook,Boredom
-186,28.0,100.0,4.0,37.0,14.0,26.0,Female,Whatsapp,Anxiety
-187,31.0,85.0,3.0,45.0,20.0,28.0,Male,Telegram,Sadness
-188,21.0,60.0,1.0,18.0,7.0,12.0,Non-binary,Snapchat,Neutral
-189,25.0,170.0,6.0,83.0,30.0,33.0,Female,Instagram,Happiness
-190,30.0,70.0,2.0,30.0,12.0,20.0,Male,Twitter,Anxiety
-191,27.0,50.0,1.0,10.0,4.0,10.0,Non-binary,Facebook,Boredom
-192,32.0,105.0,4.0,55.0,25.0,25.0,Female,Whatsapp,Anger
-193,24.0,75.0,3.0,37.0,16.0,22.0,Male,Telegram,Neutral
-194,29.0,95.0,2.0,23.0,10.0,28.0,Female,Snapchat,Sadness
-195,26.0,150.0,5.0,70.0,25.0,30.0,Male,Instagram,Anxiety
-196,33.0,85.0,4.0,35.0,18.0,18.0,Non-binary,Twitter,Boredom
-197,22.0,70.0,1.0,14.0,6.0,10.0,Female,Facebook,Neutral
-198,35.0,110.0,3.0,50.0,25.0,25.0,Male,Whatsapp,Happiness
-199,28.0,60.0,2.0,18.0,8.0,18.0,Non-binary,Telegram,Anger
-200,27.0,120.0,4.0,40.0,18.0,22.0,Female,Snapchat,Neutral
+User_ID,Age,Daily_Usage_Time (minutes),Posts_Per_Day,Likes_Received_Per_Day,Comments_Received_Per_Day,Messages_Sent_Per_Day,Gender,Platform,Activity_Level,Dominant_Emotion
+1,25.0,120.0,3.0,45.0,10.0,12.0,Female,Instagram,High Activity,Happiness
+2,30.0,90.0,5.0,20.0,25.0,30.0,Male,Twitter,Moderate Activity,Anger
+3,22.0,60.0,2.0,15.0,5.0,20.0,Non-binary,Facebook,Low Activity,Neutral
+4,28.0,200.0,8.0,100.0,30.0,50.0,Female,Instagram,High Activity,Anxiety
+5,33.0,45.0,1.0,5.0,2.0,10.0,Male,LinkedIn,Low Activity,Boredom
+6,21.0,150.0,4.0,60.0,15.0,25.0,Male,Instagram,High Activity,Happiness
+7,27.0,85.0,3.0,30.0,10.0,18.0,Female,Twitter,Moderate Activity,Anger
+8,24.0,110.0,6.0,25.0,12.0,22.0,Non-binary,Facebook,High Activity,Sadness
+9,29.0,55.0,2.0,10.0,3.0,8.0,Female,LinkedIn,Low Activity,Neutral
+10,31.0,170.0,5.0,80.0,20.0,35.0,Male,Instagram,High Activity,Happiness
+11,23.0,75.0,4.0,35.0,7.0,20.0,Female,Twitter,Moderate Activity,Anxiety
+12,26.0,95.0,3.0,20.0,10.0,18.0,Non-binary,Facebook,Moderate Activity,Sadness
+13,34.0,65.0,1.0,12.0,4.0,15.0,Male,LinkedIn,Moderate Activity,Boredom
+14,22.0,180.0,7.0,90.0,25.0,40.0,Female,Instagram,High Activity,Happiness
+15,28.0,100.0,6.0,40.0,23.0,28.0,Male,Twitter,Moderate Activity,Anger
+16,21.0,40.0,1.0,5.0,2.0,10.0,Non-binary,Facebook,Low Activity,Neutral
+17,35.0,125.0,4.0,55.0,18.0,30.0,Female,Instagram,High Activity,Anxiety
+18,27.0,90.0,3.0,33.0,15.0,25.0,Male,Twitter,Moderate Activity,Sadness
+19,23.0,50.0,1.0,8.0,3.0,12.0,Non-binary,LinkedIn,Low Activity,Neutral
+20,32.0,140.0,5.0,70.0,22.0,33.0,Female,Instagram,High Activity,Happiness
+21,26.0,75.0,2.0,25.0,10.0,18.0,Male,Facebook,Moderate Activity,Anxiety
+22,24.0,105.0,4.0,28.0,14.0,20.0,Female,Twitter,Moderate Activity,Anger
+23,29.0,60.0,2.0,11.0,5.0,17.0,Male,LinkedIn,Low Activity,Boredom
+24,33.0,190.0,8.0,95.0,26.0,45.0,Non-binary,Instagram,High Activity,Happiness
+25,22.0,70.0,3.0,20.0,12.0,15.0,Female,Twitter,Moderate Activity,Sadness
+26,31.0,80.0,2.0,18.0,8.0,21.0,Male,Facebook,Moderate Activity,Neutral
+27,27.0,55.0,1.0,9.0,2.0,11.0,Non-binary,LinkedIn,Low Activity,Anxiety
+28,25.0,160.0,6.0,85.0,19.0,32.0,Female,Instagram,High Activity,Happiness
+29,30.0,90.0,4.0,38.0,17.0,24.0,Male,Twitter,Moderate Activity,Anger
+30,26.0,45.0,1.0,6.0,3.0,10.0,Non-binary,Facebook,Low Activity,Sadness
+31,34.0,65.0,2.0,13.0,4.0,14.0,Female,LinkedIn,Moderate Activity,Boredom
+32,28.0,145.0,5.0,75.0,20.0,35.0,Male,Instagram,High Activity,Happiness
+33,23.0,70.0,3.0,27.0,11.0,18.0,Non-binary,Twitter,Moderate Activity,Neutral
+34,21.0,130.0,6.0,88.0,15.0,30.0,Female,Instagram,High Activity,Sadness
+35,29.0,65.0,2.0,22.0,8.0,20.0,Male,Facebook,Moderate Activity,Anxiety
+36,24.0,55.0,1.0,10.0,5.0,11.0,Non-binary,LinkedIn,Low Activity,Boredom
+37,33.0,170.0,7.0,90.0,25.0,40.0,Female,Instagram,High Activity,Happiness
+38,27.0,85.0,4.0,35.0,15.0,20.0,Male,Twitter,Moderate Activity,Anger
+39,22.0,115.0,3.0,55.0,12.0,25.0,Female,Instagram,High Activity,Neutral
+40,28.0,100.0,2.0,18.0,10.0,22.0,Non-binary,Facebook,Moderate Activity,Anxiety
+41,31.0,45.0,1.0,6.0,2.0,9.0,Male,LinkedIn,Low Activity,Sadness
+42,25.0,150.0,6.0,80.0,18.0,30.0,Female,Instagram,High Activity,Happiness
+43,29.0,95.0,4.0,40.0,20.0,22.0,Male,Twitter,Moderate Activity,Anger
+44,23.0,105.0,2.0,20.0,8.0,18.0,Non-binary,Facebook,Moderate Activity,Neutral
+45,35.0,60.0,1.0,12.0,5.0,14.0,Female,LinkedIn,Low Activity,Boredom
+46,30.0,175.0,7.0,85.0,23.0,38.0,Male,Instagram,High Activity,Happiness
+47,21.0,90.0,3.0,33.0,12.0,20.0,Female,Twitter,Moderate Activity,Sadness
+48,26.0,75.0,2.0,28.0,11.0,18.0,Non-binary,Facebook,Moderate Activity,Anxiety
+49,32.0,130.0,5.0,70.0,19.0,31.0,Male,Instagram,High Activity,Neutral
+50,28.0,55.0,1.0,8.0,4.0,10.0,Female,LinkedIn,Low Activity,Boredom
+51,27.0,165.0,6.0,78.0,22.0,27.0,Male,Instagram,High Activity,Happiness
+52,24.0,75.0,3.0,29.0,15.0,19.0,Female,Twitter,Moderate Activity,Anger
+53,29.0,85.0,2.0,25.0,7.0,20.0,Non-binary,Facebook,Moderate Activity,Neutral
+54,33.0,145.0,4.0,60.0,18.0,35.0,Female,Instagram,High Activity,Sadness
+55,31.0,60.0,1.0,10.0,3.0,17.0,Male,LinkedIn,Low Activity,Anxiety
+56,22.0,70.0,2.0,40.0,8.0,21.0,Female,Whatsapp,Moderate Activity,Anxiety
+57,25.0,90.0,3.0,20.0,10.0,22.0,Male,Telegram,Moderate Activity,Boredom
+58,29.0,50.0,2.0,15.0,5.0,18.0,Non-binary,Snapchat,Low Activity,Sadness
+59,28.0,95.0,4.0,45.0,20.0,25.0,Female,Twitter,Moderate Activity,Happiness
+60,27.0,60.0,1.0,10.0,4.0,15.0,Male,Facebook,Low Activity,Boredom
+61,30.0,175.0,6.0,70.0,23.0,33.0,Female,Instagram,High Activity,Happiness
+62,23.0,70.0,3.0,20.0,8.0,18.0,Male,Whatsapp,Moderate Activity,Anger
+63,34.0,80.0,2.0,18.0,7.0,20.0,Non-binary,Telegram,Moderate Activity,Neutral
+64,26.0,120.0,4.0,50.0,15.0,30.0,Female,Snapchat,High Activity,Anxiety
+65,25.0,90.0,6.0,40.0,12.0,26.0,Male,Twitter,Moderate Activity,Sadness
+66,29.0,60.0,1.0,8.0,2.0,12.0,Non-binary,Facebook,Low Activity,Boredom
+67,28.0,165.0,5.0,75.0,18.0,35.0,Male,Instagram,High Activity,Happiness
+68,31.0,65.0,2.0,25.0,8.0,20.0,Female,Whatsapp,Moderate Activity,Neutral
+69,27.0,105.0,3.0,45.0,15.0,28.0,Male,Telegram,Moderate Activity,Anxiety
+70,22.0,75.0,2.0,18.0,6.0,20.0,Non-binary,Snapchat,Moderate Activity,Sadness
+71,24.0,140.0,4.0,60.0,18.0,30.0,Female,Instagram,High Activity,Happiness
+72,35.0,70.0,1.0,12.0,7.0,10.0,Male,Twitter,Moderate Activity,Boredom
+73,21.0,55.0,3.0,15.0,5.0,12.0,Non-binary,Facebook,Low Activity,Neutral
+74,29.0,90.0,2.0,20.0,9.0,22.0,Female,Whatsapp,Moderate Activity,Anger
+75,25.0,80.0,4.0,28.0,11.0,25.0,Male,Telegram,Moderate Activity,Neutral
+76,28.0,115.0,3.0,36.0,12.0,27.0,Non-binary,Snapchat,High Activity,Anxiety
+77,32.0,155.0,6.0,72.0,20.0,38.0,Female,Instagram,High Activity,Happiness
+78,26.0,75.0,2.0,22.0,10.0,18.0,Male,Twitter,Moderate Activity,Sadness
+79,33.0,65.0,1.0,12.0,5.0,14.0,Non-binary,Facebook,Moderate Activity,Anxiety
+80,27.0,90.0,4.0,35.0,14.0,20.0,Female,Whatsapp,Moderate Activity,Neutral
+81,31.0,50.0,2.0,18.0,6.0,12.0,Male,Telegram,Low Activity,Sadness
+82,24.0,85.0,3.0,30.0,13.0,18.0,Non-binary,Snapchat,Moderate Activity,Happiness
+83,34.0,120.0,5.0,55.0,19.0,25.0,Female,Instagram,High Activity,Anger
+84,22.0,70.0,1.0,20.0,5.0,22.0,Male,Twitter,Moderate Activity,Neutral
+85,29.0,75.0,2.0,18.0,8.0,20.0,Non-binary,Facebook,Moderate Activity,Boredom
+86,28.0,100.0,4.0,35.0,12.0,26.0,Female,Whatsapp,Moderate Activity,Anxiety
+87,31.0,85.0,3.0,40.0,15.0,28.0,Male,Telegram,Moderate Activity,Sadness
+88,21.0,60.0,1.0,15.0,5.0,12.0,Non-binary,Snapchat,Low Activity,Neutral
+89,25.0,170.0,6.0,78.0,22.0,33.0,Female,Instagram,High Activity,Happiness
+90,30.0,70.0,2.0,28.0,10.0,20.0,Male,Twitter,Moderate Activity,Anxiety
+91,27.0,50.0,1.0,8.0,2.0,10.0,Non-binary,Facebook,Low Activity,Boredom
+92,32.0,105.0,4.0,50.0,18.0,25.0,Female,Whatsapp,Moderate Activity,Anger
+93,24.0,75.0,3.0,33.0,13.0,22.0,Male,Telegram,Moderate Activity,Neutral
+94,29.0,95.0,2.0,20.0,7.0,28.0,Female,Snapchat,Moderate Activity,Sadness
+95,26.0,150.0,5.0,65.0,20.0,30.0,Male,Instagram,High Activity,Anxiety
+96,33.0,85.0,4.0,30.0,13.0,18.0,Non-binary,Twitter,Moderate Activity,Boredom
+97,22.0,70.0,1.0,12.0,5.0,10.0,Female,Facebook,Moderate Activity,Neutral
+98,35.0,110.0,3.0,45.0,20.0,25.0,Male,Whatsapp,High Activity,Happiness
+99,28.0,60.0,2.0,15.0,6.0,18.0,Non-binary,Telegram,Low Activity,Anger
+100,27.0,120.0,4.0,38.0,13.0,22.0,Female,Snapchat,High Activity,Neutral
+101,25.0,120.0,5.0,50.0,20.0,25.0,Female,Instagram,High Activity,Happiness
+102,30.0,90.0,4.0,30.0,20.0,22.0,Male,Twitter,Moderate Activity,Anger
+103,22.0,60.0,2.0,20.0,10.0,15.0,Non-binary,Facebook,Low Activity,Neutral
+104,28.0,200.0,8.0,110.0,40.0,45.0,Female,Instagram,High Activity,Anxiety
+105,33.0,45.0,1.0,10.0,5.0,12.0,Male,LinkedIn,Low Activity,Boredom
+106,21.0,150.0,5.0,65.0,25.0,30.0,Male,Instagram,High Activity,Happiness
+107,27.0,85.0,3.0,40.0,18.0,20.0,Female,Twitter,Moderate Activity,Anger
+108,24.0,110.0,6.0,35.0,16.0,25.0,Non-binary,Facebook,High Activity,Sadness
+109,29.0,55.0,2.0,15.0,5.0,10.0,Female,LinkedIn,Low Activity,Neutral
+110,31.0,170.0,7.0,90.0,35.0,40.0,Male,Instagram,High Activity,Happiness
+111,23.0,75.0,4.0,45.0,20.0,25.0,Female,Twitter,Moderate Activity,Anxiety
+112,26.0,95.0,3.0,30.0,14.0,18.0,Non-binary,Facebook,Moderate Activity,Sadness
+113,34.0,65.0,1.0,14.0,6.0,15.0,Male,LinkedIn,Moderate Activity,Boredom
+114,22.0,180.0,8.0,100.0,38.0,45.0,Female,Instagram,High Activity,Happiness
+115,28.0,100.0,6.0,50.0,30.0,29.0,Male,Twitter,Moderate Activity,Anger
+116,21.0,40.0,1.0,10.0,4.0,12.0,Non-binary,Facebook,Low Activity,Neutral
+117,35.0,125.0,5.0,65.0,22.0,28.0,Female,Instagram,High Activity,Anxiety
+118,27.0,90.0,3.0,40.0,16.0,24.0,Male,Twitter,Moderate Activity,Sadness
+119,23.0,50.0,1.0,12.0,6.0,12.0,Non-binary,LinkedIn,Low Activity,Neutral
+120,32.0,140.0,6.0,75.0,28.0,30.0,Female,Instagram,High Activity,Happiness
+121,26.0,75.0,2.0,30.0,14.0,20.0,Male,Facebook,Moderate Activity,Anxiety
+122,24.0,105.0,4.0,35.0,20.0,23.0,Female,Twitter,Moderate Activity,Anger
+123,29.0,60.0,2.0,17.0,8.0,15.0,Male,LinkedIn,Low Activity,Boredom
+124,33.0,190.0,8.0,105.0,36.0,50.0,Non-binary,Instagram,High Activity,Happiness
+125,22.0,70.0,3.0,25.0,16.0,15.0,Female,Twitter,Moderate Activity,Sadness
+126,31.0,80.0,2.0,20.0,10.0,20.0,Male,Facebook,Moderate Activity,Neutral
+127,27.0,55.0,1.0,12.0,5.0,11.0,Non-binary,LinkedIn,Low Activity,Anxiety
+128,25.0,160.0,6.0,85.0,26.0,30.0,Female,Instagram,High Activity,Happiness
+129,30.0,90.0,4.0,43.0,19.0,24.0,Male,Twitter,Moderate Activity,Anger
+130,26.0,45.0,1.0,8.0,4.0,12.0,Non-binary,Facebook,Low Activity,Sadness
+131,34.0,65.0,2.0,17.0,5.0,14.0,Female,LinkedIn,Moderate Activity,Boredom
+132,28.0,145.0,7.0,80.0,30.0,35.0,Male,Instagram,High Activity,Happiness
+133,23.0,70.0,3.0,30.0,14.0,18.0,Non-binary,Twitter,Moderate Activity,Neutral
+134,21.0,130.0,6.0,95.0,22.0,28.0,Female,Instagram,High Activity,Sadness
+135,29.0,65.0,2.0,27.0,11.0,22.0,Male,Facebook,Moderate Activity,Anxiety
+136,24.0,55.0,1.0,11.0,6.0,11.0,Non-binary,LinkedIn,Low Activity,Boredom
+137,33.0,170.0,7.0,95.0,30.0,38.0,Female,Instagram,High Activity,Happiness
+138,27.0,85.0,4.0,45.0,18.0,24.0,Male,Twitter,Moderate Activity,Anger
+139,22.0,115.0,3.0,60.0,17.0,30.0,Female,Instagram,High Activity,Neutral
+140,28.0,100.0,2.0,22.0,12.0,25.0,Non-binary,Facebook,Moderate Activity,Anxiety
+141,31.0,45.0,1.0,9.0,4.0,10.0,Male,LinkedIn,Low Activity,Sadness
+142,25.0,150.0,6.0,90.0,26.0,30.0,Female,Instagram,High Activity,Happiness
+143,29.0,95.0,4.0,50.0,22.0,22.0,Male,Twitter,Moderate Activity,Anger
+144,23.0,105.0,2.0,25.0,12.0,18.0,Non-binary,Facebook,Moderate Activity,Neutral
+145,35.0,60.0,1.0,15.0,7.0,14.0,Female,LinkedIn,Low Activity,Boredom
+146,30.0,175.0,7.0,100.0,33.0,38.0,Male,Instagram,High Activity,Happiness
+147,21.0,90.0,3.0,37.0,14.0,20.0,Female,Twitter,Moderate Activity,Sadness
+148,26.0,75.0,2.0,30.0,12.0,18.0,Non-binary,Facebook,Moderate Activity,Anxiety
+149,32.0,130.0,5.0,80.0,28.0,31.0,Male,Instagram,High Activity,Neutral
+150,28.0,55.0,1.0,12.0,6.0,10.0,Female,LinkedIn,Low Activity,Boredom
+151,27.0,165.0,6.0,85.0,30.0,28.0,Male,Instagram,High Activity,Happiness
+152,24.0,75.0,3.0,33.0,18.0,19.0,Female,Twitter,Moderate Activity,Anger
+153,29.0,85.0,2.0,27.0,9.0,20.0,Non-binary,Facebook,Moderate Activity,Neutral
+154,33.0,145.0,4.0,65.0,23.0,35.0,Female,Instagram,High Activity,Sadness
+155,31.0,60.0,1.0,15.0,7.0,17.0,Male,LinkedIn,Low Activity,Anxiety
+156,22.0,70.0,2.0,42.0,10.0,21.0,Female,Whatsapp,Moderate Activity,Anxiety
+157,25.0,90.0,3.0,22.0,11.0,22.0,Male,Telegram,Moderate Activity,Boredom
+158,29.0,50.0,2.0,18.0,7.0,18.0,Non-binary,Snapchat,Low Activity,Sadness
+159,28.0,95.0,4.0,48.0,22.0,25.0,Female,Twitter,Moderate Activity,Happiness
+160,27.0,60.0,1.0,12.0,5.0,15.0,Male,Facebook,Low Activity,Boredom
+161,30.0,175.0,6.0,72.0,30.0,33.0,Female,Instagram,High Activity,Happiness
+162,23.0,70.0,3.0,22.0,10.0,18.0,Male,Whatsapp,Moderate Activity,Anger
+163,34.0,80.0,2.0,21.0,8.0,20.0,Non-binary,Telegram,Moderate Activity,Neutral
+164,26.0,120.0,4.0,55.0,18.0,30.0,Female,Snapchat,High Activity,Anxiety
+165,25.0,90.0,6.0,42.0,14.0,26.0,Male,Twitter,Moderate Activity,Sadness
+166,29.0,60.0,1.0,12.0,4.0,12.0,Non-binary,Facebook,Low Activity,Boredom
+167,28.0,165.0,5.0,78.0,23.0,35.0,Male,Instagram,High Activity,Happiness
+168,31.0,65.0,2.0,27.0,10.0,20.0,Female,Whatsapp,Moderate Activity,Neutral
+169,27.0,105.0,3.0,48.0,20.0,28.0,Male,Telegram,Moderate Activity,Anxiety
+170,22.0,75.0,2.0,21.0,8.0,20.0,Non-binary,Snapchat,Moderate Activity,Sadness
+171,24.0,140.0,4.0,65.0,22.0,30.0,Female,Instagram,High Activity,Happiness
+172,35.0,70.0,1.0,13.0,8.0,10.0,Male,Twitter,Moderate Activity,Boredom
+173,21.0,55.0,3.0,17.0,7.0,12.0,Non-binary,Facebook,Low Activity,Neutral
+174,29.0,90.0,2.0,24.0,12.0,22.0,Female,Whatsapp,Moderate Activity,Anger
+175,25.0,80.0,4.0,30.0,13.0,25.0,Male,Telegram,Moderate Activity,Neutral
+176,28.0,115.0,3.0,38.0,18.0,27.0,Non-binary,Snapchat,High Activity,Anxiety
+177,32.0,155.0,6.0,75.0,25.0,38.0,Female,Instagram,High Activity,Happiness
+178,26.0,75.0,2.0,23.0,12.0,18.0,Male,Twitter,Moderate Activity,Sadness
+179,33.0,65.0,1.0,13.0,7.0,14.0,Non-binary,Facebook,Moderate Activity,Anxiety
+180,27.0,90.0,4.0,37.0,18.0,20.0,Female,Whatsapp,Moderate Activity,Neutral
+181,31.0,50.0,2.0,20.0,10.0,12.0,Male,Telegram,Low Activity,Sadness
+182,24.0,85.0,3.0,33.0,20.0,18.0,Non-binary,Snapchat,Moderate Activity,Happiness
+183,34.0,120.0,5.0,60.0,25.0,25.0,Female,Instagram,High Activity,Anger
+184,22.0,70.0,1.0,22.0,7.0,22.0,Male,Twitter,Moderate Activity,Neutral
+185,29.0,75.0,2.0,20.0,8.0,20.0,Non-binary,Facebook,Moderate Activity,Boredom
+186,28.0,100.0,4.0,37.0,14.0,26.0,Female,Whatsapp,Moderate Activity,Anxiety
+187,31.0,85.0,3.0,45.0,20.0,28.0,Male,Telegram,Moderate Activity,Sadness
+188,21.0,60.0,1.0,18.0,7.0,12.0,Non-binary,Snapchat,Low Activity,Neutral
+189,25.0,170.0,6.0,83.0,30.0,33.0,Female,Instagram,High Activity,Happiness
+190,30.0,70.0,2.0,30.0,12.0,20.0,Male,Twitter,Moderate Activity,Anxiety
+191,27.0,50.0,1.0,10.0,4.0,10.0,Non-binary,Facebook,Low Activity,Boredom
+192,32.0,105.0,4.0,55.0,25.0,25.0,Female,Whatsapp,Moderate Activity,Anger
+193,24.0,75.0,3.0,37.0,16.0,22.0,Male,Telegram,Moderate Activity,Neutral
+194,29.0,95.0,2.0,23.0,10.0,28.0,Female,Snapchat,Moderate Activity,Sadness
+195,26.0,150.0,5.0,70.0,25.0,30.0,Male,Instagram,High Activity,Anxiety
+196,33.0,85.0,4.0,35.0,18.0,18.0,Non-binary,Twitter,Moderate Activity,Boredom
+197,22.0,70.0,1.0,14.0,6.0,10.0,Female,Facebook,Moderate Activity,Neutral
+198,35.0,110.0,3.0,50.0,25.0,25.0,Male,Whatsapp,High Activity,Happiness
+199,28.0,60.0,2.0,18.0,8.0,18.0,Non-binary,Telegram,Low Activity,Anger
+200,27.0,120.0,4.0,40.0,18.0,22.0,Female,Snapchat,High Activity,Neutral

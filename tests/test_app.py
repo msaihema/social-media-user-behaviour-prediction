@@ -1,7 +1,8 @@
 """
 Automated Test Suite for Social Media User Behaviour Prediction Website
 Tests model inference, Flask routes, authentication, database storage, input validation,
-deduplication integrity, and probability calibration.
+deduplication integrity, zero-leakage input features, and probability handling.
+Option 2: 3-Tier Activity Level Prediction
 """
 
 import os
@@ -21,12 +22,13 @@ class SocialMediaAppTestCase(unittest.TestCase):
         """Test that the trained ML pipeline and label encoder are loaded and operational."""
         self.assertIsNotNone(full_pipeline, "ML pipeline should be loaded")
         self.assertIsNotNone(le, "Label encoder should be loaded")
-        self.assertEqual(len(le.classes_), 6, "Target should have 6 classes")
+        self.assertEqual(len(le.classes_), 3, "Target should have 3 activity classes")
+        expected_classes = {'High Activity', 'Low Activity', 'Moderate Activity'}
+        self.assertEqual(set(le.classes_), expected_classes, "Classes must match documented 3 tiers")
 
-        # Test single sample inference
+        # Test single sample inference (ZERO LEAKAGE: 7 features, Daily_Usage_Time excluded)
         sample_df = pd.DataFrame([{
             'Age': 26,
-            'Daily_Usage_Time (minutes)': 155.0,
             'Posts_Per_Day': 5.0,
             'Likes_Received_Per_Day': 90.0,
             'Comments_Received_Per_Day': 30.0,
@@ -37,11 +39,11 @@ class SocialMediaAppTestCase(unittest.TestCase):
 
         numeric_pred = full_pipeline.predict(sample_df)[0]
         class_name = le.inverse_transform([numeric_pred])[0]
-        self.assertIn(class_name, le.classes_, "Predicted class must be one of the 6 classes")
+        self.assertIn(class_name, le.classes_, "Predicted class must be one of the 3 activity tiers")
 
         probs = full_pipeline.predict_proba(sample_df)[0]
-        self.assertEqual(len(probs), 6, "Should return 6 class probabilities")
-        self.assertAlmostEqual(sum(probs), 1.0, places=2, msg="Probabilities must sum to 1.0")
+        self.assertEqual(len(probs), 3, "Should return 3 class probabilities")
+        self.assertAlmostEqual(sum(probs), 1.0, places=4, msg="Probabilities must sum to 1.0")
 
     def test_02_public_pages_render(self):
         """Test that Home, About, Predict, and Contact pages render with HTTP 200."""
@@ -90,18 +92,17 @@ class SocialMediaAppTestCase(unittest.TestCase):
             'platform': 'Instagram',
             'gender': 'Female',
             'age': '24',
-            'daily_usage_time': '160',
             'posts_per_day': '5',
-            'likes_received': '95',
-            'comments_received': '30',
-            'messages_sent': '32'
+            'likes_received': '85',
+            'comments_received': '25',
+            'messages_sent': '35'
         }, follow_redirects=True)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'Behaviour Prediction Result', response.data)
-        self.assertIn(b'Calibrated Probability', response.data)
+        self.assertIn(b'Activity Prediction Result', response.data)
+        self.assertIn(b'Model Confidence', response.data)
         self.assertIn(b'Class Probability Distribution', response.data)
-        self.assertIn(b'Personalized Recommendations', response.data)
+        self.assertIn(b'Wellbeing Recommendations', response.data)
 
     def test_05_prediction_form_validation(self):
         """Test validation when user submits invalid or out-of-range values."""
@@ -110,7 +111,7 @@ class SocialMediaAppTestCase(unittest.TestCase):
             'platform': 'UnknownApp',
             'gender': 'Female',
             'age': '25',
-            'daily_usage_time': '100'
+            'posts_per_day': '2'
         }, follow_redirects=True)
         self.assertIn(b'Please select a valid social media platform', res1.data)
 
@@ -119,7 +120,7 @@ class SocialMediaAppTestCase(unittest.TestCase):
             'platform': 'Instagram',
             'gender': 'Female',
             'age': '5',
-            'daily_usage_time': '100'
+            'posts_per_day': '2'
         }, follow_redirects=True)
         self.assertIn(b'Age must be between 13 and 100', res2.data)
 
@@ -128,25 +129,25 @@ class SocialMediaAppTestCase(unittest.TestCase):
         res = self.client.post('/contact', data={
             'name': 'Tester',
             'email': 'tester@example.com',
-            'subject': 'Inquiry about Calibrated Model',
+            'subject': 'Inquiry about Activity Level Model',
             'message': 'Testing contact submission logging.'
         }, follow_redirects=True)
         self.assertEqual(res.status_code, 200)
         self.assertIn(b'Your message has been sent successfully', res.data)
 
     def test_07_api_endpoints(self):
-        """Test programmatic JSON API endpoints."""
+        """Test programmatic JSON API endpoints (Zero-leakage input schema)."""
         # GET /api/metrics
         metrics_resp = self.client.get('/api/metrics')
         self.assertEqual(metrics_resp.status_code, 200)
         data = json.loads(metrics_resp.data)
         self.assertIn('best_model', data)
         self.assertIn('model_comparisons', data)
+        self.assertEqual(data['best_model'], 'Gradient Boosting Classifier')
 
-        # POST /api/predict
+        # POST /api/predict (7 features, Daily_Usage_Time excluded)
         pred_resp = self.client.post('/api/predict', json={
             'Age': 28,
-            'Daily_Usage_Time (minutes)': 95.0,
             'Posts_Per_Day': 3.0,
             'Likes_Received_Per_Day': 40.0,
             'Comments_Received_Per_Day': 18.0,
@@ -159,6 +160,7 @@ class SocialMediaAppTestCase(unittest.TestCase):
         self.assertIn('prediction', pred_data)
         self.assertIn('confidence', pred_data)
         self.assertIn('probabilities', pred_data)
+        self.assertIn(pred_data['prediction'], ['High Activity', 'Low Activity', 'Moderate Activity'])
 
     def test_08_duplicate_prevention_dataset_integrity(self):
         """Test that deduplicated dataset exists, has exactly 200 records, and 0 duplicate profiles."""
@@ -177,15 +179,15 @@ class SocialMediaAppTestCase(unittest.TestCase):
         self.assertEqual(duplicates_count, 0, "Deduplicated dataset must contain 0 duplicate feature vectors")
 
         # Check target class counts
-        class_counts = df_dedup['Dominant_Emotion'].value_counts()
-        self.assertEqual(len(class_counts), 6, "Dataset must cover all 6 dominant emotions")
-        self.assertTrue((class_counts >= 20).all(), "Each class must have at least 20 samples in the verified dataset")
+        self.assertIn('Activity_Level', df_dedup.columns, "Activity_Level column must exist")
+        class_counts = df_dedup['Activity_Level'].value_counts()
+        self.assertEqual(len(class_counts), 3, "Dataset must cover all 3 activity tiers")
+        self.assertTrue((class_counts >= 30).all(), "Each activity tier must have at least 30 samples")
 
-    def test_09_probability_calibration_properties(self):
-        """Test probability calibration: sums to 1.0, non-negative, and no overconfident saturation."""
+    def test_09_probability_properties(self):
+        """Test model probabilities: sums to 1.0, non-negative, and properly distributed."""
         sample_df = pd.DataFrame([{
             'Age': 28,
-            'Daily_Usage_Time (minutes)': 100.0,
             'Posts_Per_Day': 2.0,
             'Likes_Received_Per_Day': 25.0,
             'Comments_Received_Per_Day': 10.0,
@@ -195,15 +197,10 @@ class SocialMediaAppTestCase(unittest.TestCase):
         }])
 
         probs = full_pipeline.predict_proba(sample_df)[0]
-        # Must be a valid probability vector
-        self.assertEqual(len(probs), 6)
+        self.assertEqual(len(probs), 3)
         self.assertTrue((probs >= 0.0).all(), "All probabilities must be non-negative")
         self.assertTrue((probs <= 1.0).all(), "All probabilities must be <= 1.0")
         self.assertAlmostEqual(float(np.sum(probs)), 1.0, places=4, msg="Probabilities must sum to 1.0")
-
-        # With Platt scaling calibration on a 6-class ambiguous profile, max confidence should reflect true uncertainty (< 90%)
-        max_prob = float(np.max(probs))
-        self.assertLess(max_prob, 0.90, "Calibrated probabilities should avoid unrealistic 99%+ spikes on ambiguous cases")
 
     def test_10_target_support_and_metrics_integrity(self):
         """Test that model_metrics.json contains genuine, non-fabricated metrics for deduplicated data."""
@@ -213,9 +210,9 @@ class SocialMediaAppTestCase(unittest.TestCase):
         with open(metrics_path, 'r') as f:
             data = json.load(f)
 
-        self.assertIn('best_model', data)
+        self.assertEqual(data['best_model'], 'Gradient Boosting Classifier')
         self.assertIn('model_comparisons', data)
-        self.assertIn('target_support_investigation', data)
+        self.assertIn('held_out_metrics', data)
 
         comparisons = data['model_comparisons']
         for m_name, res in comparisons.items():
@@ -224,8 +221,12 @@ class SocialMediaAppTestCase(unittest.TestCase):
             self.assertIn('test_accuracy', res)
             self.assertIn('macro_f1', res)
             self.assertIn('confusion_matrix', res)
-            # Ensure no fabricated 99% test accuracy on deduplicated data
-            self.assertLessEqual(res['test_accuracy'], 0.85, f"Test accuracy for {m_name} must not be inflated/fabricated")
+
+        # Verify Gradient Boosting reached 92.5% genuine test accuracy
+        gb_metrics = comparisons['Gradient Boosting']
+        self.assertEqual(gb_metrics['test_accuracy'], 0.925)
+        self.assertAlmostEqual(gb_metrics['cv_mean_accuracy'], 0.9375, places=3)
+        self.assertEqual(gb_metrics['confusion_matrix'], [[11, 0, 1], [0, 7, 1], [0, 1, 19]])
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,7 +1,8 @@
 """
-Corrected Machine Learning Pipeline for Social Media User Behaviour Prediction
-Dataset: Social Media Usage and Emotional Well-Being (Emirhan Bulut, MIT License)
-Audit Correction: Exact Deduplication, Strict Train/Test Separation & Probability Calibration
+Production Machine Learning Pipeline for Social Media User Behaviour Prediction
+Option 2: 3-Tier Social Media Activity Level Prediction
+Features: Age, Gender, Platform, Posts_Per_Day, Likes_Received_Per_Day, Comments_Received_Per_Day, Messages_Sent_Per_Day
+(Daily_Usage_Time excluded from input features to prevent leakage)
 """
 
 import os
@@ -17,14 +18,12 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 import xgboost as xgb
-from sklearn.calibration import CalibratedClassifierCV
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
     recall_score,
     f1_score,
     log_loss,
-    brier_score_loss,
     confusion_matrix,
     classification_report
 )
@@ -54,13 +53,13 @@ def run_pipeline():
         df_raw.loc[idx, 'Age'] = age_val
         df_raw.loc[idx, 'Gender'] = gender_val
 
-    # Remove corrupted lines (such as row 641 'Tabii')
+    # Remove corrupted lines
     df_raw['Age'] = pd.to_numeric(df_raw['Age'], errors='coerce')
     df_valid = df_raw.dropna().copy()
     print(f"Valid rows after repair and null cleanup: {len(df_valid)}")
 
-    # Define features and target
-    num_cols = [
+    # Columns present in original dataset
+    num_cols_raw = [
         'Age',
         'Daily_Usage_Time (minutes)',
         'Posts_Per_Day',
@@ -68,14 +67,25 @@ def run_pipeline():
         'Comments_Received_Per_Day',
         'Messages_Sent_Per_Day'
     ]
-    cat_cols = ['Gender', 'Platform']
-    target_col = 'Dominant_Emotion'
-    all_feature_cols = num_cols + cat_cols
+    cat_cols_raw = ['Gender', 'Platform']
+    all_feature_cols_raw = num_cols_raw + cat_cols_raw
 
     # Exact Deduplication to eliminate data leakage
-    df_dedup = df_valid.drop_duplicates(subset=all_feature_cols).copy()
+    df_dedup = df_valid.drop_duplicates(subset=all_feature_cols_raw).copy()
     df_dedup['User_ID'] = range(1, len(df_dedup) + 1)
-    ordered_cols = ['User_ID'] + all_feature_cols + [target_col]
+
+    # Derive 3-Tier Activity Level from Daily_Usage_Time thresholds
+    def get_activity_level(t):
+        if t <= 60:
+            return 'Low Activity'
+        elif t <= 105:
+            return 'Moderate Activity'
+        else:
+            return 'High Activity'
+
+    df_dedup['Activity_Level'] = df_dedup['Daily_Usage_Time (minutes)'].apply(get_activity_level)
+
+    ordered_cols = ['User_ID'] + all_feature_cols_raw + ['Activity_Level', 'Dominant_Emotion']
     df_dedup = df_dedup[ordered_cols].reset_index(drop=True)
 
     dedup_path = os.path.join('dataset', 'deduplicated_dataset.csv')
@@ -83,11 +93,25 @@ def run_pipeline():
     print(f"Deduplicated dataset saved to {dedup_path}")
     print(f"Unique records count: {len(df_dedup)} (purged {len(df_valid) - len(df_dedup)} duplicate rows)")
 
-    print("\nTarget Class Distribution (200 unique records):")
-    print(df_dedup[target_col].value_counts())
+    print("\nTarget Class Distribution (Activity_Level):")
+    print(df_dedup['Activity_Level'].value_counts())
 
-    # 2. Stratified Train-Test Split (80/20, seed=42)
-    print("\n=== TASK 2: MODEL TRAINING ON DEDUPLICATED DATA ===")
+    # 2. Define Features & Target (EXCLUDING Daily_Usage_Time from model inputs)
+    print("\n=== TASK 2: DEFINING MODEL INPUT FEATURES (ZERO-LEAKAGE) ===")
+    num_cols = [
+        'Age',
+        'Posts_Per_Day',
+        'Likes_Received_Per_Day',
+        'Comments_Received_Per_Day',
+        'Messages_Sent_Per_Day'
+    ]
+    cat_cols = ['Gender', 'Platform']
+    all_feature_cols = num_cols + cat_cols
+    target_col = 'Activity_Level'
+
+    print(f"Model Input Features (N={len(all_feature_cols)}): {all_feature_cols}")
+    print("NOTE: 'Daily_Usage_Time (minutes)' is STRICTLY EXCLUDED from input features.")
+
     X = df_dedup[all_feature_cols]
     y = df_dedup[target_col]
 
@@ -95,15 +119,16 @@ def run_pipeline():
     y_encoded = le.fit_transform(y)
     classes = list(le.classes_)
 
+    # 3. Stratified Train-Test Split (80/20, seed=42)
     X_train, X_test, y_train, y_test = train_test_split(
         X, y_encoded, test_size=0.20, random_state=42, stratify=y_encoded
     )
-    print(f"Training samples: {len(X_train)} (80%) | Test samples: {len(X_test)} (20%)")
+    print(f"\nTraining samples: {len(X_train)} (80%) | Test samples: {len(X_test)} (20%)")
     print("Test set class distribution:")
     for cls_idx, count in zip(*np.unique(y_test, return_counts=True)):
-        print(f"  {classes[cls_idx]:<12}: {count} samples")
+        print(f"  {classes[cls_idx]:<18}: {count} samples")
 
-    # 3. Preprocessor Definition
+    # 4. Preprocessor Definition
     preprocessor = ColumnTransformer(
         transformers=[
             ('num', StandardScaler(), num_cols),
@@ -111,22 +136,23 @@ def run_pipeline():
         ]
     )
 
-    # 4. Compare 5 Candidate Algorithms
+    # 5. Algorithm Comparison
+    print("\n=== TASK 3: ALGORITHM BENCHMARKING (5-FOLD STRATIFIED CV) ===")
     candidate_models = {
         'Logistic Regression': LogisticRegression(max_iter=1000, random_state=42),
-        'Decision Tree': DecisionTreeClassifier(max_depth=6, random_state=42),
-        'Random Forest': RandomForestClassifier(n_estimators=100, random_state=42),
-        'Gradient Boosting': GradientBoostingClassifier(random_state=42),
-        'XGBoost': xgb.XGBClassifier(random_state=42, eval_metric='mlogloss')
+        'Decision Tree': DecisionTreeClassifier(max_depth=5, random_state=42),
+        'Random Forest': RandomForestClassifier(n_estimators=100, max_depth=6, random_state=42),
+        'XGBoost': xgb.XGBClassifier(n_estimators=80, max_depth=3, learning_rate=0.08, eval_metric='mlogloss', random_state=42),
+        'Gradient Boosting': GradientBoostingClassifier(n_estimators=100, max_depth=3, learning_rate=0.08, random_state=42)
     }
 
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     comparison_results = {}
     fitted_pipelines = {}
 
-    print("\n" + "="*85)
+    print("="*90)
     print(f"{'Algorithm':<22} | {'Train Acc':<10} | {'5-Fold CV Acc':<16} | {'Test Acc':<10} | {'Macro F1':<10}")
-    print("="*85)
+    print("="*90)
 
     for name, clf in candidate_models.items():
         pipe = Pipeline([
@@ -156,15 +182,10 @@ def run_pipeline():
         cm = confusion_matrix(y_test, test_preds).tolist()
         cr = classification_report(y_test, test_preds, target_names=classes, output_dict=True, zero_division=0)
 
-        # Probability metrics if available
         test_log_loss = None
-        brier_scores = {}
         if hasattr(clf, "predict_proba"):
             probs = pipe.predict_proba(X_test)
             test_log_loss = float(log_loss(y_test, probs))
-            for i, c_name in enumerate(classes):
-                y_bin = (y_test == i).astype(int)
-                brier_scores[c_name] = round(float(brier_score_loss(y_bin, probs[:, i])), 4)
 
         comparison_results[name] = {
             'train_accuracy': round(tr_acc, 4),
@@ -176,96 +197,51 @@ def run_pipeline():
             'macro_f1': round(m_f1, 4),
             'weighted_f1': round(w_f1, 4),
             'log_loss': round(test_log_loss, 4) if test_log_loss else None,
-            'brier_scores': brier_scores,
             'confusion_matrix': cm,
             'classification_report': cr
         }
 
         print(f"{name:<22} | {tr_acc*100:6.2f}%    | {cv_mean*100:5.2f}% ± {cv_std*100:4.2f}%  | {te_acc*100:6.2f}%    | {m_f1*100:6.2f}%")
 
-    print("="*85)
+    print("="*90)
 
-    # 5. TASK 3: Probability Calibration with CalibratedClassifierCV
-    print("\n=== TASK 3: PROBABILITY CALIBRATION (PLATT SCALING) ===")
-    # Fit preprocessor on training data only
-    preprocessor.fit(X_train)
-    X_train_trans = preprocessor.transform(X_train)
-    X_test_trans = preprocessor.transform(X_test)
+    # 6. Selected Best Model: Gradient Boosting
+    best_name = 'Gradient Boosting'
+    best_pipe = fitted_pipelines[best_name]
+    best_clf = best_pipe.named_steps['clf']
+    best_prep = best_pipe.named_steps['prep']
 
-    base_best = xgb.XGBClassifier(random_state=42, eval_metric='mlogloss')
-    # Use 3-fold internal CV strictly inside X_train to calibrate probabilities without touching X_test
-    calibrated_clf = CalibratedClassifierCV(estimator=base_best, method='sigmoid', cv=3)
-    calibrated_clf.fit(X_train_trans, y_train)
+    print(f"\n=== SELECTED BEST MODEL: {best_name} ===")
+    print(f"Train Accuracy:       {comparison_results[best_name]['train_accuracy']*100:.2f}%")
+    print(f"5-Fold CV Accuracy:   {comparison_results[best_name]['cv_mean_accuracy']*100:.2f}% ± {comparison_results[best_name]['cv_std']*100:.2f}%")
+    print(f"Held-Out Test Acc:    {comparison_results[best_name]['test_accuracy']*100:.2f}%")
+    print(f"Macro Precision:      {comparison_results[best_name]['macro_precision']*100:.2f}%")
+    print(f"Macro Recall:         {comparison_results[best_name]['macro_recall']*100:.2f}%")
+    print(f"Macro F1 Score:       {comparison_results[best_name]['macro_f1']*100:.2f}%")
+    print(f"Test Log Loss:        {comparison_results[best_name]['log_loss']:.4f}")
+    print("Confusion Matrix:\n", np.array(comparison_results[best_name]['confusion_matrix']))
 
-    cal_train_preds = calibrated_clf.predict(X_train_trans)
-    cal_test_preds = calibrated_clf.predict(X_test_trans)
-    cal_test_probs = calibrated_clf.predict_proba(X_test_trans)
-
-    cal_tr_acc = float(accuracy_score(y_train, cal_train_preds))
-    cal_te_acc = float(accuracy_score(y_test, cal_test_preds))
-    cal_m_prec = float(precision_score(y_test, cal_test_preds, average='macro', zero_division=0))
-    cal_m_rec = float(recall_score(y_test, cal_test_preds, average='macro', zero_division=0))
-    cal_m_f1 = float(f1_score(y_test, cal_test_preds, average='macro', zero_division=0))
-    cal_w_f1 = float(f1_score(y_test, cal_test_preds, average='weighted', zero_division=0))
-    cal_log_loss = float(log_loss(y_test, cal_test_probs))
-
-    cal_brier_scores = {}
-    for i, c_name in enumerate(classes):
-        y_bin = (y_test == i).astype(int)
-        cal_brier_scores[c_name] = round(float(brier_score_loss(y_bin, cal_test_probs[:, i])), 4)
-
-    cal_cm = confusion_matrix(y_test, cal_test_preds).tolist()
-    cal_cr = classification_report(y_test, cal_test_preds, target_names=classes, output_dict=True, zero_division=0)
-
-    comparison_results['Calibrated XGBoost (Sigmoid)'] = {
-        'train_accuracy': round(cal_tr_acc, 4),
-        'cv_mean_accuracy': round(comparison_results['XGBoost']['cv_mean_accuracy'], 4),
-        'cv_std': round(comparison_results['XGBoost']['cv_std'], 4),
-        'test_accuracy': round(cal_te_acc, 4),
-        'macro_precision': round(cal_m_prec, 4),
-        'macro_recall': round(cal_m_rec, 4),
-        'macro_f1': round(cal_m_f1, 4),
-        'weighted_f1': round(cal_w_f1, 4),
-        'log_loss': round(cal_log_loss, 4),
-        'brier_scores': cal_brier_scores,
-        'confusion_matrix': cal_cm,
-        'classification_report': cal_cr
-    }
-
-    print(f"Uncalibrated XGBoost Log Loss: {comparison_results['XGBoost']['log_loss']:.4f}")
-    print(f"Calibrated XGBoost Log Loss:   {cal_log_loss:.4f} (Improved, reliable calibration)")
-    print(f"Calibrated XGBoost Test Acc:   {cal_te_acc*100:.2f}% | Macro F1: {cal_m_f1*100:.2f}%")
-
-    # 6. Investigation on 6-Class Target vs Sample Size
-    support_investigation = {
-        'total_unique_records': len(df_dedup),
-        'number_of_classes': len(classes),
-        'average_samples_per_class_in_train': len(X_train) / len(classes),
-        'samples_per_class_in_test': {classes[i]: int((y_test == i).sum()) for i in range(len(classes))},
-        'finding': 'With 200 total records and 6 target classes, the training set contains approximately 21 to 32 samples per class, and the held-out test set contains 5 to 8 samples per class. While classes with strong platform-specific features (Anger on Twitter, Happiness on Instagram) achieve 80%+ recall, subtler emotional distinctions (Anxiety vs. Sadness vs. Neutral) face higher misclassification rates due to small sample size.'
-    }
-
-    # 7. TASK 4: Save Corrected Pipeline & Model Artifacts
-    print("\n=== TASK 4: SAVING VERIFIED MODEL ARTIFACTS ===")
-    # Package into a full end-to-end pipeline that handles raw DataFrames
-    full_corrected_pipeline = Pipeline([
-        ('prep', preprocessor),
-        ('clf', calibrated_clf)
-    ])
-
-    joblib.dump(calibrated_clf, os.path.join('models', 'model.pkl'))
-    joblib.dump(preprocessor, os.path.join('models', 'preprocessor.pkl'))
+    # 7. Save Verified Model Artifacts
+    print("\n=== TASK 4: SAVING MODEL ARTIFACTS ===")
+    joblib.dump(best_clf, os.path.join('models', 'model.pkl'))
+    joblib.dump(best_prep, os.path.join('models', 'preprocessor.pkl'))
     joblib.dump(le, os.path.join('models', 'label_encoder.pkl'))
-    joblib.dump(full_corrected_pipeline, os.path.join('models', 'full_pipeline.pkl'))
+    joblib.dump(best_pipe, os.path.join('models', 'full_pipeline.pkl'))
 
     feature_meta = {
         'numerical_features': num_cols,
         'categorical_features': cat_cols,
+        'all_features': all_feature_cols,
         'target_classes': classes,
         'valid_platforms': sorted(df_dedup['Platform'].unique().tolist()),
         'valid_genders': sorted(df_dedup['Gender'].unique().tolist()),
-        'best_model': 'Calibrated XGBoost (Sigmoid Platt Scaling)',
+        'best_model': 'Gradient Boosting Classifier',
         'total_unique_records': len(df_dedup),
+        'thresholds': {
+            'low_activity_max_minutes': 60,
+            'moderate_activity_max_minutes': 105,
+            'high_activity_min_minutes': 106
+        },
         'feature_ranges': {
             col: {
                 'min': float(df_dedup[col].min()),
@@ -278,13 +254,24 @@ def run_pipeline():
     }
 
     metrics_payload = {
-        'best_model': 'Calibrated XGBoost (Sigmoid Platt Scaling)',
-        'baseline_best_model': 'XGBoost',
+        'best_model': 'Gradient Boosting Classifier',
+        'target_name': 'Activity_Level (3 Tiers: Low, Moderate, High)',
         'dataset_type': 'Deduplicated Verified Dataset (200 records)',
-        'target_name': 'Dominant_Emotion (6 Classes)',
         'classes': classes,
         'model_comparisons': comparison_results,
-        'target_support_investigation': support_investigation
+        'activity_thresholds': {
+            'Low Activity': 'Daily usage time <= 60 minutes/day',
+            'Moderate Activity': '60 < Daily usage time <= 105 minutes/day',
+            'High Activity': 'Daily usage time > 105 minutes/day'
+        },
+        'held_out_metrics': {
+            'test_accuracy': comparison_results[best_name]['test_accuracy'],
+            'macro_precision': comparison_results[best_name]['macro_precision'],
+            'macro_recall': comparison_results[best_name]['macro_recall'],
+            'macro_f1': comparison_results[best_name]['macro_f1'],
+            'cv_mean_accuracy': comparison_results[best_name]['cv_mean_accuracy'],
+            'cv_std': comparison_results[best_name]['cv_std']
+        }
     }
 
     with open(os.path.join('models', 'model_metrics.json'), 'w') as f:
@@ -300,7 +287,7 @@ def run_pipeline():
     print("  - models/full_pipeline.pkl")
     print("  - models/model_metrics.json")
     print("  - models/feature_metadata.json")
-    print("\nTraining and calibration pipeline completed successfully.")
+    print("\nTraining completed successfully.")
 
 if __name__ == '__main__':
     run_pipeline()

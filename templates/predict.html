@@ -9,11 +9,11 @@
         <div class="text-center mb-4">
             <span class="hero-badge">
                 <i class="bi bi-cpu text-purple"></i>
-                <span>Trained ML Pipeline Inference</span>
+                <span>Trained Gradient Boosting Pipeline</span>
             </span>
-            <h2 class="fw-bold mb-2">Predict User Behaviour &amp; Emotional State</h2>
+            <h2 class="fw-bold mb-2">Predict User Activity &amp; Behaviour Tier</h2>
             <p class="text-muted small">
-                Provide the user's social media interaction metrics below. Our calibrated XGBoost &amp; Random Forest model will evaluate behavioral trends and output predicted emotional patterns and engagement tiers.
+                Provide your digital engagement and interaction metrics below. Our trained Gradient Boosting model will evaluate your activity patterns, classify your engagement tier, and estimate your daily screen-time bracket without target leakage.
             </p>
         </div>
 
@@ -24,17 +24,17 @@
                     <i class="bi bi-magic text-purple me-1"></i>Try Example Profiles (1-Click Autofill):
                 </span>
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="button" class="preset-btn" onclick="applyPreset('happy_creator')">
-                        <i class="bi bi-emoji-smile me-1 text-success"></i>Active Creator
+                    <button type="button" class="preset-btn" onclick="applyPreset('high_activity')">
+                        <i class="bi bi-lightning-charge-fill me-1 text-danger"></i>High Activity Creator
                     </button>
-                    <button type="button" class="preset-btn" onclick="applyPreset('neutral_browser')">
-                        <i class="bi bi-briefcase me-1 text-primary"></i>Mindful Professional
+                    <button type="button" class="preset-btn" onclick="applyPreset('moderate_activity')">
+                        <i class="bi bi-check-circle-fill me-1 text-primary"></i>Moderate Active User
                     </button>
-                    <button type="button" class="preset-btn" onclick="applyPreset('anxious_scroller')">
-                        <i class="bi bi-exclamation-circle me-1 text-warning"></i>High Screen-Time
+                    <button type="button" class="preset-btn" onclick="applyPreset('low_activity')">
+                        <i class="bi bi-shield-check me-1 text-success"></i>Low Activity Minimalist
                     </button>
-                    <button type="button" class="preset-btn" onclick="applyPreset('reactive_debater')">
-                        <i class="bi bi-fire me-1 text-danger"></i>Debater Profile
+                    <button type="button" class="preset-btn" onclick="applyPreset('networker')">
+                        <i class="bi bi-chat-dots-fill me-1 text-purple"></i>Direct Networker
                     </button>
                 </div>
             </div>
@@ -82,26 +82,17 @@
                         <div class="input-hint">Range: 13 &ndash; 100</div>
                     </div>
 
-                    <!-- Section 2: Daily Activity & Screen Time -->
+                    <!-- Section 2: Content Creation Frequency -->
                     <div class="col-12 mt-4">
                         <h5 class="fw-bold text-purple border-bottom pb-2 mb-3">
-                            <i class="bi bi-clock me-2"></i>2. Daily Activity &amp; Screen Time
+                            <i class="bi bi-pencil-square me-2"></i>2. Content Creation Frequency
                         </h5>
                     </div>
 
-                    <div class="col-md-6">
-                        <label for="daily_usage_time" class="form-label">Daily Usage Time (Minutes/Day) <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="number" class="form-control" id="daily_usage_time" name="daily_usage_time" min="5" max="1440" placeholder="e.g. 120" value="{{ prefill.daily_usage_time or 120 }}" required>
-                            <span class="input-group-text bg-white">min/day</span>
-                        </div>
-                        <div class="input-hint">Average active minutes spent on the platform per day.</div>
-                    </div>
-
-                    <div class="col-md-6">
+                    <div class="col-md-12">
                         <label for="posts_per_day" class="form-label">Posts Published Per Day <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="posts_per_day" name="posts_per_day" min="0" max="100" placeholder="e.g. 3" value="{{ prefill.posts_per_day or 2 }}" required>
-                        <div class="input-hint">Photos, updates, tweets, or stories posted daily.</div>
+                        <div class="input-hint">Photos, updates, tweets, reels, or stories posted daily.</div>
                     </div>
 
                     <!-- Section 3: Engagement & Communication -->
@@ -132,10 +123,10 @@
                     <!-- Submit Button -->
                     <div class="col-12 mt-4 pt-2">
                         <button type="submit" id="submitPredictBtn" class="btn btn-purple w-100 justify-content-center py-3 fs-5">
-                            <i class="bi bi-stars me-2"></i>Generate Behaviour Prediction
+                            <i class="bi bi-stars me-2"></i>Generate Activity Prediction
                         </button>
                         <div class="text-center small text-muted mt-2">
-                            <i class="bi bi-shield-check text-success me-1"></i>Secure inference &bull; Evaluated using our trained XGBoost / Random Forest pipeline
+                            <i class="bi bi-shield-check text-success me-1"></i>Zero target leakage &bull; Evaluated using our verified Gradient Boosting pipeline (92.5% Test Accuracy)
                         </div>
                     </div>
                 </div>

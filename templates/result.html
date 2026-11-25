@@ -11,7 +11,7 @@
                 <a href="{{ url_for('predict') }}" class="text-purple fw-semibold small text-decoration-none">
                     <i class="bi bi-arrow-left me-1"></i>Back to Prediction Form
                 </a>
-                <h2 class="fw-bold mt-1 mb-0">Behaviour Prediction Result</h2>
+                <h2 class="fw-bold mt-1 mb-0">Activity Prediction Result</h2>
             </div>
             <div class="d-flex gap-2 mt-2 mt-sm-0">
                 <a href="{{ url_for('predict') }}" class="btn btn-purple-outline btn-sm-pill">
@@ -30,26 +30,26 @@
             <div class="row align-items-center g-4">
                 <div class="col-md-7">
                     <span class="badge bg-purple-light text-purple px-3 py-1 rounded-pill fw-bold mb-2">
-                        ML Model Output
+                        Gradient Boosting Model Output
                     </span>
-                    <h4 class="text-muted small text-uppercase fw-bold mb-1">Predicted Dominant State</h4>
+                    <h4 class="text-muted small text-uppercase fw-bold mb-1">Predicted User Activity Tier</h4>
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <span class="badge-emotion badge-{{ prediction.lower() }} fs-4 py-2 px-4 shadow-sm">
-                            <i class="bi {% if prediction == 'Happiness' %}bi-emoji-smile-fill{% elif prediction == 'Neutral' %}bi-emoji-neutral-fill{% elif prediction == 'Anxiety' %}bi-exclamation-triangle-fill{% elif prediction == 'Sadness' %}bi-emoji-frown-fill{% elif prediction == 'Boredom' %}bi-hourglass-split{% else %}bi-fire{% endif %} me-2"></i>
+                        <span class="badge-emotion {{ explanation.badge_class }} fs-4 py-2 px-4 shadow-sm">
+                            <i class="bi {{ explanation.icon }} me-2"></i>
                             {{ prediction }}
                         </span>
                         <div>
-                            <div class="small text-muted">Calibrated Probability</div>
+                            <div class="small text-muted">Model Confidence</div>
                             <h4 class="fw-extrabold text-purple mb-0">{{ confidence }}%</h4>
                         </div>
                     </div>
                     <p class="text-muted mb-3">{{ explanation.summary }}</p>
 
-                    <!-- Activity Tier Badge -->
+                    <!-- Estimated Screen Time Range Badge -->
                     <div class="d-inline-flex align-items-center gap-2 p-2 px-3 rounded-pill bg-light border">
-                        <span class="small text-muted fw-semibold">Activity Engagement Tier:</span>
-                        <span class="badge badge-activity-{{ activity_tier.lower() }} fw-bold px-3 py-1 rounded-pill">
-                            {{ activity_tier }} Activity
+                        <span class="small text-muted fw-semibold">Estimated Daily Screen Time:</span>
+                        <span class="badge bg-white text-purple border fw-bold px-3 py-1 rounded-pill">
+                            <i class="bi bi-clock me-1"></i>{{ input_data.screen_time_estimate }}
                         </span>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
                             <i class="bi bi-bar-chart-fill text-purple me-1"></i>Class Probability Distribution
                         </h6>
                         {% for cls_name, prob in probabilities.items() %}
-                            <div class="mb-2">
+                            <div class="mb-3">
                                 <div class="d-flex justify-content-between small mb-1">
                                     <span class="{% if cls_name == prediction %}fw-bold text-purple{% else %}text-muted{% endif %}">
                                         {{ cls_name }}
@@ -69,7 +69,7 @@
                                         {{ prob }}%
                                     </span>
                                 </div>
-                                <div class="metric-progress" style="height: 7px;">
+                                <div class="metric-progress" style="height: 8px;">
                                     <div class="metric-bar-fill {% if cls_name != prediction %}bg-secondary opacity-50{% endif %}" style="width: {{ prob }}%;"></div>
                                 </div>
                             </div>
@@ -91,7 +91,7 @@
                     </div>
                     <p class="text-muted small mb-3">{{ explanation.detailed }}</p>
                     <div class="bg-purple-light p-3 rounded-3 text-purple small">
-                        <strong><i class="bi bi-info-circle me-1"></i>Data Finding:</strong> {{ explanation.research_note }}
+                        <strong><i class="bi bi-info-circle me-1"></i>Research Basis:</strong> {{ explanation.research_note }}
                     </div>
                 </div>
             </div>
@@ -100,15 +100,15 @@
                 <div class="modern-card h-100 card-lavender">
                     <div class="d-flex align-items-center gap-2 mb-3">
                         <div class="feature-icon-wrapper mb-0" style="width: 44px; height: 44px; font-size: 1.2rem;">
-                            <i class="bi bi-heart-pulse-fill text-purple"></i>
+                            <i class="bi bi-check2-circle text-purple"></i>
                         </div>
-                        <h5 class="fw-bold mb-0">Personalized Recommendations</h5>
+                        <h5 class="fw-bold mb-0">Wellbeing Recommendations</h5>
                     </div>
-                    <ul class="list-unstyled mb-0">
-                        {% for tip in recommendations %}
-                            <li class="d-flex align-items-start gap-2 mb-3">
-                                <i class="bi bi-check-circle-fill text-success mt-1"></i>
-                                <span class="small text-dark">{{ tip }}</span>
+                    <ul class="list-unstyled mb-0 small">
+                        {% for rec in recommendations %}
+                            <li class="d-flex gap-2 mb-2 text-muted">
+                                <i class="bi bi-arrow-right-circle-fill text-purple flex-shrink-0 mt-1"></i>
+                                <span>{{ rec }}</span>
                             </li>
                         {% endfor %}
                     </ul>
@@ -116,56 +116,52 @@
             </div>
         </div>
 
-        <!-- Input Summary Recap -->
-        <div class="modern-card">
-            <h5 class="fw-bold mb-3"><i class="bi bi-card-checklist text-purple me-2"></i>Evaluated Input Parameters</h5>
+        <!-- Submitted Inputs Card -->
+        <div class="modern-card p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-sliders text-purple me-2"></i>Evaluated Interaction Profile (7 Input Signals)
+            </h5>
             <div class="row g-3 text-center">
                 <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Platform</div>
+                    <div class="bg-light p-3 rounded-3 border">
+                        <span class="small text-muted d-block">Platform</span>
                         <strong class="text-dark">{{ input_data.platform }}</strong>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Daily Time</div>
-                        <strong class="text-dark">{{ input_data.daily_usage_time }} min</strong>
+                    <div class="bg-light p-3 rounded-3 border">
+                        <span class="small text-muted d-block">Demographics</span>
+                        <strong class="text-dark">{{ input_data.age }} yrs &bull; {{ input_data.gender }}</strong>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Posts / Day</div>
+                    <div class="bg-light p-3 rounded-3 border">
+                        <span class="small text-muted d-block">Posts Published / Day</span>
                         <strong class="text-dark">{{ input_data.posts_per_day }}</strong>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Likes / Day</div>
+                    <div class="bg-light p-3 rounded-3 border">
+                        <span class="small text-muted d-block">Likes Received / Day</span>
                         <strong class="text-dark">{{ input_data.likes_received }}</strong>
                     </div>
                 </div>
-                <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Comments / Day</div>
+                <div class="col-6 col-md-4">
+                    <div class="bg-light p-3 rounded-3 border">
+                        <span class="small text-muted d-block">Comments Received / Day</span>
                         <strong class="text-dark">{{ input_data.comments_received }}</strong>
                     </div>
                 </div>
-                <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Messages Sent</div>
+                <div class="col-6 col-md-4">
+                    <div class="bg-light p-3 rounded-3 border">
+                        <span class="small text-muted d-block">Direct Messages Sent / Day</span>
                         <strong class="text-dark">{{ input_data.messages_sent }}</strong>
                     </div>
                 </div>
-                <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Age</div>
-                        <strong class="text-dark">{{ input_data.age }} yrs</strong>
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <div class="bg-lavender p-2 rounded-3 border">
-                        <div class="small text-muted">Gender</div>
-                        <strong class="text-dark">{{ input_data.gender }}</strong>
+                <div class="col-12 col-md-4">
+                    <div class="bg-purple-light p-3 rounded-3 border">
+                        <span class="small text-purple d-block fw-semibold">Target Leakage Protection</span>
+                        <strong class="text-purple"><i class="bi bi-shield-check me-1"></i>Daily Usage Time Omitted</strong>
                     </div>
                 </div>
             </div>

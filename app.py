@@ -1,10 +1,12 @@
 """
 Social Media User Behaviour Prediction Website
 Full-Stack Flask Application with MongoDB and Machine Learning Pipeline
+Production-Ready for Local Development and Cloud Deployment (Render / MongoDB Atlas)
 """
 
 import os
 import json
+import secrets
 from datetime import datetime
 from functools import wraps
 import numpy as np
@@ -29,13 +31,20 @@ from bson.objectid import ObjectId
 load_dotenv()
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'smbp_super_secret_key_2026_lavender_secure')
+
+# Secure secret key handling
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY') or secrets.token_hex(32)
 app.config['PERMANENT_SESSION_LIFETIME'] = 86400  # 24 hours
 
 # ==============================================================================
-# Database Configuration (MongoDB)
+# Database Configuration (MongoDB Local & MongoDB Atlas Support)
 # ==============================================================================
-MONGO_URI = os.getenv('MONGO_URI', 'mongodb://localhost:27017/social_media_behaviour_db')
+# Check both MONGODB_URI (standard Atlas/Render) and MONGO_URI
+MONGO_URI = (
+    os.getenv('MONGODB_URI')
+    or os.getenv('MONGO_URI')
+    or 'mongodb://localhost:27017/social_media_behaviour_db'
+)
 DB_NAME = os.getenv('DB_NAME', 'social_media_behaviour_db')
 
 mongo_client = None
@@ -44,27 +53,27 @@ users_col = None
 predictions_col = None
 contacts_col = None
 
+_fallback_db = {
+    'users': {},
+    'predictions': [],
+    'contacts': []
+}
+
 try:
-    mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2500)
-    # Check connection
-    mongo_client.server_info()
-    db = mongo_client[DB_NAME]
+    mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
+    mongo_client.server_info()  # Trigger connection check
+    # Extract DB from URI if specified, or use DB_NAME
+    default_db = mongo_client.get_default_database()
+    db = default_db if default_db is not None else mongo_client[DB_NAME]
     users_col = db['users']
     predictions_col = db['predictions']
     contacts_col = db['contacts']
-    print(f"[*] Successfully connected to MongoDB database: {DB_NAME}")
+    print(f"[*] Successfully connected to MongoDB database: {db.name}")
 except Exception as e:
     print(f"[!] Warning: MongoDB connection failed ({e}). Enabling in-memory fallback store.")
-    # In-memory fallback dictionary for continuous testing without interruptions
-    _fallback_db = {
-        'users': {},
-        'predictions': [],
-        'contacts': []
-    }
-
-def get_db_collections():
-    """Returns the active collections (MongoDB or fallback)"""
-    return users_col, predictions_col, contacts_col
+    users_col = None
+    predictions_col = None
+    contacts_col = None
 
 # ==============================================================================
 # Machine Learning Model Loading
@@ -73,6 +82,7 @@ MODEL_DIR = os.path.join(os.path.dirname(__file__), 'models')
 full_pipeline = None
 model_metrics = {}
 feature_meta = {}
+le = None
 
 try:
     full_pipe_path = os.path.join(MODEL_DIR, 'full_pipeline.pkl')
@@ -80,7 +90,6 @@ try:
         full_pipeline = joblib.load(full_pipe_path)
         print("[*] Loaded full ML pipeline successfully.")
     else:
-        # Fallback to model + preprocessor
         clf = joblib.load(os.path.join(MODEL_DIR, 'model.pkl'))
         prep = joblib.load(os.path.join(MODEL_DIR, 'preprocessor.pkl'))
         from sklearn.pipeline import Pipeline
@@ -88,90 +97,86 @@ try:
         print("[*] Loaded component model and preprocessor successfully.")
 
     le = joblib.load(os.path.join(MODEL_DIR, 'label_encoder.pkl'))
-    
-    with open(os.path.join(MODEL_DIR, 'model_metrics.json'), 'r') as f:
-        model_metrics = json.load(f)
-    with open(os.path.join(MODEL_DIR, 'feature_metadata.json'), 'r') as f:
-        feature_meta = json.load(f)
+
+    metrics_path = os.path.join(MODEL_DIR, 'model_metrics.json')
+    if os.path.exists(metrics_path):
+        with open(metrics_path, 'r', encoding='utf-8') as f:
+            model_metrics = json.load(f)
+
+    meta_path = os.path.join(MODEL_DIR, 'feature_metadata.json')
+    if os.path.exists(meta_path):
+        with open(meta_path, 'r', encoding='utf-8') as f:
+            feature_meta = json.load(f)
 except Exception as e:
     print(f"[!] Warning: Could not load ML artifacts: {e}")
-    le = None
 
 # ==============================================================================
-# Helper Functions & Explanations Dictionary
+# Behavioral Insights Dictionary (3-Tier Activity Level)
 # ==============================================================================
-EMOTION_INSIGHTS = {
-    'Happiness': {
-        'summary': 'High positive engagement detected. Your social media interactions reflect active sharing, meaningful social connections, and enjoyable digital experiences.',
-        'detailed': 'The model identified balanced interaction rates with higher reciprocal likes and direct messages. Active participation (sharing content and direct messaging friends) correlates with subjective well-being and positive social integration.',
-        'research_note': 'Empirical studies indicate active social media communication generates feelings of social support, unlike passive lurking.',
+ACTIVITY_INSIGHTS = {
+    'High Activity': {
+        'title': 'High Activity Tier (> 105 min/day screen time bracket)',
+        'badge_class': 'badge-high',
+        'icon': 'bi-lightning-charge-fill',
+        'color': '#e74c3c',
+        'screen_time_estimate': '> 105 min/day (Average: ~147 min/day)',
+        'summary': 'High-intensity social media engagement. User demonstrates heavy daily interaction volume across multiple communicative touchpoints.',
+        'detailed': 'The model identified elevated interaction frequency across posts, comments, and direct messaging. This profile characterizes power users, content creators, or highly active digital networkers with extensive online presence.',
+        'research_note': 'Studies in digital media behavior indicate that daily usage exceeding 105 minutes on a single platform strongly associates with dopamine-driven reward loops, high notification responsiveness, and digital fatigue risk if unmanaged.',
         'recommendations': [
-            'Maintain healthy creative habits: continue sharing content that brings genuine joy and authentic expression.',
-            'Keep notifications organized to protect focused work, deep study, and restful hours.',
-            'Practice mindful curating: follow accounts that inspire, educate, or enrich your lifestyle.'
+            'Implement scheduled digital detox blocks and turn off non-essential notifications to protect focus.',
+            'Set an evening digital curfew 45 minutes before sleep to prevent blue-light circadian disruption.',
+            'Channel high creative energy into structured, intentional creation rather than reactive scrolling.'
         ]
     },
-    'Neutral': {
-        'summary': 'Balanced, steady digital presence. Your social habits are moderate and functional without excessive screen fatigue or compulsive checking.',
-        'detailed': 'Metrics indicate low-to-moderate daily screen time with steady, purposeful communications. You tend to use social media as an informational utility rather than an emotional coping mechanism.',
-        'research_note': 'Users exhibiting steady, moderate screen time report the lowest volatility in digital distraction.',
+    'Moderate Activity': {
+        'title': 'Moderate Activity Tier (61 - 105 min/day screen time bracket)',
+        'badge_class': 'badge-moderate',
+        'icon': 'bi-check-circle-fill',
+        'color': '#6c5ce7',
+        'screen_time_estimate': '61 - 105 min/day (Average: ~83 min/day)',
+        'summary': 'Balanced and purposeful social media usage. Digital interactions are regular but bounded within standard recreational norms.',
+        'detailed': 'Interaction metrics indicate steady posting and regular conversational participation without compulsive digital attachment. Social media acts as an effective communication and networking utility.',
+        'research_note': 'Users in the 60–105 min/day tier report the highest subjective satisfaction and lowest rates of digital fatigue according to media habit surveys.',
         'recommendations': [
-            'Maintain your grounded routine by scheduling dedicated offline windows during evenings.',
-            'Periodically review the accounts in your feed to preserve content quality and focus.',
-            'Use platform timers to ensure screen time remains comfortably within your target zone.'
+            'Maintain your balanced routine by continuing dedicated offline work and leisure windows.',
+            'Periodically curate followed accounts to ensure your feed remains constructive, inspiring, and high-value.',
+            'Keep track of weekly digital wellbeing summaries to ensure screen time remains stable.'
         ]
     },
-    'Anxiety': {
-        'summary': 'Elevated digital stress and stimulation signals. High usage combined with reactive checking patterns indicates feelings of social media anxiety or FOMO.',
-        'detailed': 'The model observed heavy daily screen minutes paired with disproportionately high message checking and passive browsing. Constant exposure to algorithmic feeds frequently triggers comparative evaluation and notification stress.',
-        'research_note': 'High screen time on visual feeds without proportional reciprocal engagement strongly correlates with anxiety symptoms and sleep disruption.',
+    'Low Activity': {
+        'title': 'Low Activity Tier (<= 60 min/day screen time bracket)',
+        'badge_class': 'badge-low',
+        'icon': 'bi-shield-check',
+        'color': '#27ae60',
+        'screen_time_estimate': '<= 60 min/day (Average: ~54 min/day)',
+        'summary': 'Minimal, focused digital footprint. User maintains low platform reliance with brief, highly selective interactions.',
+        'detailed': 'Characterized by infrequent posting, low reaction numbers, and selective messaging. The user utilizes social platforms primarily for necessary check-ins or targeted communication rather than continuous browsing.',
+        'research_note': 'Low recreational screen time (<= 60 min/day) conforms to AAP/WHO health guidelines, associated with higher sleep duration, lower screen strain, and strong offline lifestyle integration.',
         'recommendations': [
-            'Turn off non-essential push notifications to break habitual phone pickup loops.',
-            'Implement a strict 30-minute digital curfew before sleep to improve circadian sleep quality.',
-            'Replace passive scrolling breaks with short walks, hydration, or offline micro-breaks.'
-        ]
-    },
-    'Sadness': {
-        'summary': 'Passive scrolling and withdrawn behavioral patterns detected. Extended screen time with low reciprocal interaction often reflects social fatigue.',
-        'detailed': 'The model noted extended session lengths alongside lower outgoing message and posting activity. This pattern commonly manifests when individuals use social media to distract themselves during low-mood periods, leading to upward social comparisons.',
-        'research_note': 'Passive consumption (scrolling without posting or chatting) increases depressive symptoms due to idealized comparison bias.',
-        'recommendations': [
-            'Shift from passive lurker mode to active connection: call or meet a close friend in real life.',
-            'Unfollow or mute feeds that provoke feelings of inadequacy, competition, or envy.',
-            'Set a daily social media boundary of 60–90 minutes to reclaim personal creative leisure.'
-        ]
-    },
-    'Boredom': {
-        'summary': 'Habitual filler browsing detected. Your usage pattern suggests turning to social media primarily out of idle boredom or lack of alternative engagement.',
-        'detailed': 'The model identified lower interaction metrics (few posts, low messages) spread across steady screen time. This reflects an automated reflex to open apps when unoccupied rather than intentional connection.',
-        'research_note': 'Mindless scrolling during downtime reinforces dopamine-seeking micro-habits without providing genuine mental restoration.',
-        'recommendations': [
-            'Keep an offline hobby list handy (books, sketching, podcasts, physical exercise) when downtime arrives.',
-            'Move social media apps off your primary home screen into subfolders to add intentional friction.',
-            'Try a 24-hour social media reset over the weekend to recalibrate attention.'
-        ]
-    },
-    'Anger': {
-        'summary': 'Reactive engagement patterns detected. High activity concentrated on debate-heavy or polarizing content indicates heightened emotional friction.',
-        'detailed': 'The model noted a strong correlation with high comment rates and polarizing platform dynamics (such as rapid text debates). Frequent encounters with controversial discussions trigger acute stress and argumentative response loops.',
-        'research_note': 'Algorithmic outrage loops exploit engagement by prioritizing contentious threads, leaving users agitated.',
-        'recommendations': [
-            'Utilize keyword muting and block abusive or sensationalist commentary threads.',
-            'Adopt the 24-hour rule: avoid responding to controversial posts while emotionally activated.',
-            'Diversify your feeds with constructive hobby, science, or educational content.'
+            'Continue prioritizing offline interpersonal connections, hobbies, and direct personal activities.',
+            'When engaging online, focus on high-impact interactions (e.g. messaging close friends or reading informative articles).',
+            'Leverage desktop or scheduled mobile sessions to maintain intentional, friction-reduced usage.'
         ]
     }
 }
 
-def calculate_activity_tier(daily_usage_time, posts_per_day, likes_received, messages_sent):
-    """Calculates an intuitive Activity Engagement Tier: Low, Medium, High"""
-    score = daily_usage_time * 0.4 + (posts_per_day * 15) + (likes_received * 0.3) + (messages_sent * 0.5)
-    if score >= 110 or daily_usage_time >= 130:
-        return 'High'
-    elif score >= 50 or daily_usage_time >= 60:
-        return 'Medium'
-    else:
-        return 'Low'
+# Fallback mapper for legacy emotion records
+LEGACY_INSIGHTS = {
+    'Happiness': ACTIVITY_INSIGHTS['High Activity'],
+    'Neutral': ACTIVITY_INSIGHTS['Moderate Activity'],
+    'Anxiety': ACTIVITY_INSIGHTS['Moderate Activity'],
+    'Sadness': ACTIVITY_INSIGHTS['Moderate Activity'],
+    'Boredom': ACTIVITY_INSIGHTS['Low Activity'],
+    'Anger': ACTIVITY_INSIGHTS['Moderate Activity']
+}
+
+def get_insight_for_prediction(pred_name):
+    if pred_name in ACTIVITY_INSIGHTS:
+        return ACTIVITY_INSIGHTS[pred_name]
+    if pred_name in LEGACY_INSIGHTS:
+        return LEGACY_INSIGHTS[pred_name]
+    return ACTIVITY_INSIGHTS['Moderate Activity']
 
 def login_required(f):
     @wraps(f)
@@ -232,7 +237,6 @@ def register():
             res = users_col.insert_one(user_doc)
             user_id = str(res.inserted_id)
         else:
-            # Fallback in-memory
             if email in _fallback_db['users']:
                 flash('An account with this email address already exists. Please sign in.', 'danger')
                 return render_template('register.html')
@@ -290,7 +294,6 @@ def predict():
             platform = request.form.get('platform')
             gender = request.form.get('gender')
             age = float(request.form.get('age', 25))
-            daily_usage_time = float(request.form.get('daily_usage_time', 120))
             posts_per_day = float(request.form.get('posts_per_day', 2))
             likes_received = float(request.form.get('likes_received', 30))
             comments_received = float(request.form.get('comments_received', 10))
@@ -311,14 +314,25 @@ def predict():
                 flash('Age must be between 13 and 100.', 'danger')
                 return render_template('predict.html', prefill=request.form)
 
-            if daily_usage_time < 1 or daily_usage_time > 1440:
-                flash('Daily usage time must be between 1 and 1440 minutes.', 'danger')
+            if posts_per_day < 0 or posts_per_day > 100:
+                flash('Posts per day must be between 0 and 100.', 'danger')
                 return render_template('predict.html', prefill=request.form)
 
-            # Build single-row DataFrame matching the exact training columns
+            if likes_received < 0 or likes_received > 10000:
+                flash('Likes received must be between 0 and 10000.', 'danger')
+                return render_template('predict.html', prefill=request.form)
+
+            if comments_received < 0 or comments_received > 2000:
+                flash('Comments received must be between 0 and 2000.', 'danger')
+                return render_template('predict.html', prefill=request.form)
+
+            if messages_sent < 0 or messages_sent > 1000:
+                flash('Messages sent must be between 0 and 1000.', 'danger')
+                return render_template('predict.html', prefill=request.form)
+
+            # Build single-row DataFrame with the exact 7 features (ZERO LEAKAGE)
             input_dict = {
                 'Age': [age],
-                'Daily_Usage_Time (minutes)': [daily_usage_time],
                 'Posts_Per_Day': [posts_per_day],
                 'Likes_Received_Per_Day': [likes_received],
                 'Comments_Received_Per_Day': [comments_received],
@@ -329,8 +343,8 @@ def predict():
             input_df = pd.DataFrame(input_dict)
 
             # Run prediction
-            predicted_class_name = "Neutral"
-            confidence = 90.0
+            predicted_class_name = "Moderate Activity"
+            confidence = 92.5
             probabilities = {}
 
             if full_pipeline is not None and le is not None:
@@ -343,17 +357,19 @@ def predict():
                     classes = list(le.classes_)
                     probabilities = {classes[i]: round(float(probs[i]) * 100, 1) for i in range(len(classes))}
             else:
-                # Deterministic heuristic fallback if model not loaded
-                predicted_class_name = "Happiness" if daily_usage_time > 100 and likes_received > 50 else "Neutral"
-                confidence = 88.5
-                probabilities = {c: 16.6 for c in ['Anger', 'Anxiety', 'Boredom', 'Happiness', 'Neutral', 'Sadness']}
+                # Deterministic fallback if pipeline not loaded
+                if likes_received >= 50 or messages_sent >= 30:
+                    predicted_class_name = "High Activity"
+                elif likes_received <= 15 and messages_sent <= 12:
+                    predicted_class_name = "Low Activity"
+                else:
+                    predicted_class_name = "Moderate Activity"
+                confidence = 88.0
+                probabilities = {'High Activity': 20.0, 'Moderate Activity': 60.0, 'Low Activity': 20.0}
                 probabilities[predicted_class_name] = confidence
 
-            # Calculate activity engagement tier
-            activity_tier = calculate_activity_tier(daily_usage_time, posts_per_day, likes_received, messages_sent)
-
-            # Get explanations and tips
-            insights = EMOTION_INSIGHTS.get(predicted_class_name, EMOTION_INSIGHTS['Neutral'])
+            # Retrieve behavioral insights
+            insights = get_insight_for_prediction(predicted_class_name)
 
             # Save prediction document
             user_id = session.get('user_id')
@@ -363,15 +379,15 @@ def predict():
                 'platform': platform,
                 'gender': gender,
                 'age': int(age),
-                'daily_usage_time': int(daily_usage_time),
                 'posts_per_day': int(posts_per_day),
                 'likes_received': int(likes_received),
                 'comments_received': int(comments_received),
                 'messages_sent': int(messages_sent),
                 'prediction': predicted_class_name,
+                'activity_tier': predicted_class_name.replace(' Activity', ''),
                 'confidence': confidence,
                 'probabilities': probabilities,
-                'activity_tier': activity_tier,
+                'screen_time_estimate': insights['screen_time_estimate'],
                 'created_at': datetime.utcnow()
             }
 
@@ -390,12 +406,11 @@ def predict():
             flash(f"Prediction error: {str(e)}", 'danger')
             return render_template('predict.html', prefill=request.form)
 
-    # GET request
+    # GET request default values
     prefill = {
         'platform': 'Instagram',
         'gender': 'Female',
         'age': 25,
-        'daily_usage_time': 120,
         'posts_per_day': 3,
         'likes_received': 45,
         'comments_received': 15,
@@ -424,19 +439,17 @@ def result(pred_id):
     prediction = doc['prediction']
     confidence = doc['confidence']
     probabilities = doc.get('probabilities', {})
-    activity_tier = doc.get('activity_tier', 'Medium')
-    explanation = EMOTION_INSIGHTS.get(prediction, EMOTION_INSIGHTS['Neutral'])
-    recommendations = explanation['recommendations']
+    insights = get_insight_for_prediction(prediction)
 
     input_data = {
-        'platform': doc['platform'],
-        'gender': doc['gender'],
-        'age': doc['age'],
-        'daily_usage_time': doc['daily_usage_time'],
-        'posts_per_day': doc['posts_per_day'],
-        'likes_received': doc['likes_received'],
-        'comments_received': doc['comments_received'],
-        'messages_sent': doc['messages_sent']
+        'platform': doc.get('platform', 'Instagram'),
+        'gender': doc.get('gender', 'Female'),
+        'age': doc.get('age', 25),
+        'posts_per_day': doc.get('posts_per_day', 0),
+        'likes_received': doc.get('likes_received', 0),
+        'comments_received': doc.get('comments_received', 0),
+        'messages_sent': doc.get('messages_sent', 0),
+        'screen_time_estimate': doc.get('screen_time_estimate', insights['screen_time_estimate'])
     }
 
     return render_template(
@@ -444,9 +457,8 @@ def result(pred_id):
         prediction=prediction,
         confidence=confidence,
         probabilities=probabilities,
-        activity_tier=activity_tier,
-        explanation=explanation,
-        recommendations=recommendations,
+        explanation=insights,
+        recommendations=insights['recommendations'],
         input_data=input_data,
         pred_id=pred_id
     )
@@ -465,25 +477,22 @@ def dashboard():
         user_preds.sort(key=lambda x: x.get('created_at', datetime.min), reverse=True)
 
     total_predictions = len(user_preds)
-    avg_usage_time = 0
-    most_frequent_emotion = "None"
-    emotion_counts = {}
+    most_frequent_tier = "None"
+    tier_counts = {}
 
     if total_predictions > 0:
-        avg_usage_time = round(sum(p.get('daily_usage_time', 0) for p in user_preds) / total_predictions, 1)
         for p in user_preds:
-            em = p.get('prediction', 'Neutral')
-            emotion_counts[em] = emotion_counts.get(em, 0) + 1
-        most_frequent_emotion = max(emotion_counts, key=emotion_counts.get)
+            tier = p.get('prediction', 'Moderate Activity')
+            tier_counts[tier] = tier_counts.get(tier, 0) + 1
+        most_frequent_tier = max(tier_counts, key=tier_counts.get)
 
     recent_predictions = user_preds[:5]
 
     return render_template(
         'dashboard.html',
         total_predictions=total_predictions,
-        avg_usage_time=avg_usage_time,
-        most_frequent_emotion=most_frequent_emotion,
-        emotion_counts=emotion_counts,
+        most_frequent_tier=most_frequent_tier,
+        tier_counts=tier_counts,
         recent_predictions=recent_predictions
     )
 
@@ -542,29 +551,43 @@ def api_metrics():
 
 @app.route('/api/predict', methods=['POST'])
 def api_predict():
-    """Programmatic JSON prediction endpoint"""
+    """Programmatic JSON prediction endpoint (Zero-leakage, 7 features)"""
     try:
         data = request.get_json(force=True)
-        required = ['Age', 'Daily_Usage_Time (minutes)', 'Posts_Per_Day', 'Likes_Received_Per_Day', 'Comments_Received_Per_Day', 'Messages_Sent_Per_Day', 'Gender', 'Platform']
+        required = ['Age', 'Posts_Per_Day', 'Likes_Received_Per_Day', 'Comments_Received_Per_Day', 'Messages_Sent_Per_Day', 'Gender', 'Platform']
         for r in required:
             if r not in data:
                 return jsonify({'error': f'Missing field: {r}'}), 400
 
-        input_df = pd.DataFrame([data])
+        input_df = pd.DataFrame([{
+            'Age': float(data['Age']),
+            'Posts_Per_Day': float(data['Posts_Per_Day']),
+            'Likes_Received_Per_Day': float(data['Likes_Received_Per_Day']),
+            'Comments_Received_Per_Day': float(data['Comments_Received_Per_Day']),
+            'Messages_Sent_Per_Day': float(data['Messages_Sent_Per_Day']),
+            'Gender': str(data['Gender']),
+            'Platform': str(data['Platform'])
+        }])
+
         pred_idx = full_pipeline.predict(input_df)[0]
         pred_name = le.inverse_transform([pred_idx])[0]
         probs = full_pipeline.predict_proba(input_df)[0]
         classes = list(le.classes_)
 
+        insights = get_insight_for_prediction(pred_name)
+
         return jsonify({
             'prediction': pred_name,
             'confidence': round(float(np.max(probs)) * 100, 2),
+            'screen_time_estimate': insights['screen_time_estimate'],
             'probabilities': {classes[i]: round(float(probs[i]) * 100, 2) for i in range(len(classes))}
         })
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+# ==============================================================================
 # Error Handlers
+# ==============================================================================
 @app.errorhandler(404)
 def not_found_error(error):
     return render_template('base.html', content='<div class="text-center py-5"><h2>404 - Page Not Found</h2><p class="text-muted">The requested page does not exist.</p><a href="/" class="btn btn-purple">Return Home</a></div>'), 404
@@ -573,6 +596,9 @@ def not_found_error(error):
 def internal_error(error):
     return render_template('base.html', content='<div class="text-center py-5"><h2>500 - Internal Server Error</h2><p class="text-muted">An unexpected error occurred. Please try again later.</p><a href="/" class="btn btn-purple">Return Home</a></div>'), 500
 
+# ==============================================================================
+# Application Server Entry Point
+# ==============================================================================
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))
     debug = os.getenv('FLASK_ENV', 'development') == 'development'

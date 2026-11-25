@@ -15,47 +15,43 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     });
 
-    // 2. Prediction Form Presets
+    // 2. Prediction Form Presets (Option 2: 3-Tier Activity Level)
     const presets = {
-        'happy_creator': {
+        'high_activity': {
             platform: 'Instagram',
             gender: 'Female',
-            age: 26,
-            daily_usage_time: 155,
-            posts_per_day: 5,
-            likes_received: 95,
-            comments_received: 32,
+            age: 24,
+            posts_per_day: 6,
+            likes_received: 85,
+            comments_received: 25,
             messages_sent: 35
         },
-        'neutral_browser': {
-            platform: 'LinkedIn',
-            gender: 'Male',
-            age: 29,
-            daily_usage_time: 65,
-            posts_per_day: 1,
-            likes_received: 12,
-            comments_received: 4,
-            messages_sent: 14
-        },
-        'anxious_scroller': {
-            platform: 'Facebook',
-            gender: 'Non-binary',
-            age: 27,
-            daily_usage_time: 110,
-            posts_per_day: 3,
-            likes_received: 35,
-            comments_received: 15,
-            messages_sent: 25
-        },
-        'reactive_debater': {
+        'moderate_activity': {
             platform: 'Twitter',
             gender: 'Male',
             age: 28,
-            daily_usage_time: 90,
+            posts_per_day: 3,
+            likes_received: 35,
+            comments_received: 12,
+            messages_sent: 20
+        },
+        'low_activity': {
+            platform: 'LinkedIn',
+            gender: 'Non-binary',
+            age: 32,
+            posts_per_day: 1,
+            likes_received: 10,
+            comments_received: 4,
+            messages_sent: 10
+        },
+        'networker': {
+            platform: 'Whatsapp',
+            gender: 'Female',
+            age: 26,
             posts_per_day: 4,
-            likes_received: 28,
-            comments_received: 22,
-            messages_sent: 22
+            likes_received: 55,
+            comments_received: 18,
+            messages_sent: 30
         }
     };
 
@@ -69,7 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (form.elements['platform']) form.elements['platform'].value = data.platform;
         if (form.elements['gender']) form.elements['gender'].value = data.gender;
         if (form.elements['age']) form.elements['age'].value = data.age;
-        if (form.elements['daily_usage_time']) form.elements['daily_usage_time'].value = data.daily_usage_time;
         if (form.elements['posts_per_day']) form.elements['posts_per_day'].value = data.posts_per_day;
         if (form.elements['likes_received']) form.elements['likes_received'].value = data.likes_received;
         if (form.elements['comments_received']) form.elements['comments_received'].value = data.comments_received;
@@ -85,7 +80,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (predictionForm) {
         predictionForm.addEventListener('submit', (e) => {
             const age = parseFloat(predictionForm.elements['age'].value);
-            const usage = parseFloat(predictionForm.elements['daily_usage_time'].value);
+            const posts = parseFloat(predictionForm.elements['posts_per_day'].value);
+            const likes = parseFloat(predictionForm.elements['likes_received'].value);
 
             if (isNaN(age) || age < 13 || age > 100) {
                 e.preventDefault();
@@ -93,39 +89,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 return false;
             }
 
-            if (isNaN(usage) || usage < 1 || usage > 1440) {
+            if (isNaN(posts) || posts < 0 || posts > 100) {
                 e.preventDefault();
-                alert('Please enter a daily usage time between 1 and 1440 minutes.');
+                alert('Please enter posts per day between 0 and 100.');
+                return false;
+            }
+
+            if (isNaN(likes) || likes < 0 || likes > 10000) {
+                e.preventDefault();
+                alert('Please enter likes received between 0 and 10000.');
                 return false;
             }
 
             const btn = document.getElementById('submitPredictBtn');
             if (btn) {
-                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing Behaviour...';
                 btn.disabled = true;
-                predictionForm.submit();
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Analyzing Behaviour...';
             }
         });
     }
 
-    // 4. Password Confirmation Check
-    const registerForm = document.getElementById('registerForm');
-    if (registerForm) {
-        registerForm.addEventListener('submit', (e) => {
-            const pwd = registerForm.elements['password'].value;
-            const confirmPwd = registerForm.elements['confirm_password'].value;
-
-            if (pwd.length < 6) {
+    // 4. Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
                 e.preventDefault();
-                alert('Password must be at least 6 characters long.');
-                return false;
-            }
-
-            if (pwd !== confirmPwd) {
-                e.preventDefault();
-                alert('Passwords do not match. Please re-check.');
-                return false;
+                target.scrollIntoView({
+                    behavior: 'smooth'
+                });
             }
         });
-    }
+    });
 });

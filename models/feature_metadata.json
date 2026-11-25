@@ -1,7 +1,6 @@
 {
     "numerical_features": [
         "Age",
-        "Daily_Usage_Time (minutes)",
         "Posts_Per_Day",
         "Likes_Received_Per_Day",
         "Comments_Received_Per_Day",
@@ -11,13 +10,19 @@
         "Gender",
         "Platform"
     ],
+    "all_features": [
+        "Age",
+        "Posts_Per_Day",
+        "Likes_Received_Per_Day",
+        "Comments_Received_Per_Day",
+        "Messages_Sent_Per_Day",
+        "Gender",
+        "Platform"
+    ],
     "target_classes": [
-        "Anger",
-        "Anxiety",
-        "Boredom",
-        "Happiness",
-        "Neutral",
-        "Sadness"
+        "High Activity",
+        "Low Activity",
+        "Moderate Activity"
     ],
     "valid_platforms": [
         "Facebook",
@@ -33,20 +38,19 @@
         "Male",
         "Non-binary"
     ],
-    "best_model": "Calibrated XGBoost (Sigmoid Platt Scaling)",
+    "best_model": "Gradient Boosting Classifier",
     "total_unique_records": 200,
+    "thresholds": {
+        "low_activity_max_minutes": 60,
+        "moderate_activity_max_minutes": 105,
+        "high_activity_min_minutes": 106
+    },
     "feature_ranges": {
         "Age": {
             "min": 21.0,
             "max": 35.0,
             "mean": 27.51,
             "median": 27.5
-        },
-        "Daily_Usage_Time (minutes)": {
-            "min": 40.0,
-            "max": 200.0,
-            "mean": 95.95,
-            "median": 85.0
         },
         "Posts_Per_Day": {
             "min": 1.0,

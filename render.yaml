@@ -7,9 +7,11 @@ services:
     envVars:
       - key: FLASK_ENV
         value: production
+      - key: PYTHON_VERSION
+        value: 3.11.1
       - key: SECRET_KEY
         generateValue: true
-      - key: MONGO_URI
+      - key: MONGODB_URI
         sync: false
       - key: DB_NAME
         value: social_media_behaviour_db

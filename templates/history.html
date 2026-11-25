@@ -12,7 +12,7 @@
                 <span>Database Records</span>
             </span>
             <h2 class="fw-bold mb-1">Your Prediction History</h2>
-            <p class="text-muted small mb-0">Review all your previous social media behavioral analyses saved in MongoDB.</p>
+            <p class="text-muted small mb-0">Review all your previous social media activity analyses saved in MongoDB.</p>
         </div>
         <div class="mt-3 mt-sm-0">
             <a href="{{ url_for('predict') }}" class="btn btn-purple btn-sm-pill">
@@ -31,9 +31,8 @@
                             <th scope="col">#</th>
                             <th scope="col">Timestamp</th>
                             <th scope="col">Platform</th>
-                            <th scope="col">Usage Time</th>
                             <th scope="col">Interaction Metrics</th>
-                            <th scope="col">Predicted State</th>
+                            <th scope="col">Predicted Activity Tier</th>
                             <th scope="col">Confidence</th>
                             <th scope="col" class="text-end">Actions</th>
                         </tr>
@@ -48,7 +47,6 @@
                                         {{ p.platform }}
                                     </span>
                                 </td>
-                                <td><strong>{{ p.daily_usage_time }}</strong> min/day</td>
                                 <td class="small text-muted">
                                     <span title="Posts">{{ p.posts_per_day }}p</span> &bull; 
                                     <span title="Likes">{{ p.likes_received }}l</span> &bull; 
@@ -56,7 +54,8 @@
                                     <span title="Messages">{{ p.messages_sent }}m</span>
                                 </td>
                                 <td>
-                                    <span class="badge badge-{{ p.prediction.lower() }}">
+                                    {% set pred_lower = p.prediction.lower() %}
+                                    <span class="badge {% if 'high' in pred_lower %}badge-high{% elif 'low' in pred_lower %}badge-low{% else %}badge-moderate{% endif %}">
                                         {{ p.prediction }}
                                     </span>
                                 </td>
@@ -80,15 +79,11 @@
             </div>
         {% else %}
             <div class="text-center py-5">
-                <div class="feature-icon-wrapper mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
-                    <i class="bi bi-clock-history"></i>
-                </div>
-                <h4 class="fw-bold mb-2">No Predictions Yet</h4>
-                <p class="text-muted small mb-4 mx-auto" style="max-width: 480px;">
-                    You have not performed any behavioral predictions yet. Input your social media metrics to view insights and track history.
-                </p>
+                <i class="bi bi-clock-history fs-1 d-block mb-3 text-muted opacity-50"></i>
+                <h5 class="fw-bold mb-2">No Prediction Records Found</h5>
+                <p class="text-muted small mb-4">You have not saved any behavioural predictions yet. Run your first inference now!</p>
                 <a href="{{ url_for('predict') }}" class="btn btn-purple">
-                    <i class="bi bi-cpu me-1"></i>Make Your First Prediction
+                    <i class="bi bi-stars me-1"></i>Start Behaviour Analysis
                 </a>
             </div>
         {% endif %}
