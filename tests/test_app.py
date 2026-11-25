@@ -365,5 +365,107 @@ class SocialMediaAppTestCase(unittest.TestCase):
         self.assertIn('Historical Model Record', html)
         self.assertIn('Preserved Historical Record (No Conversion)', html)
 
+    def test_14_in_distribution_prediction(self):
+        """Test prediction with normal values inside the verified training distribution."""
+        pred_res = self.client.post('/predict', data={
+            'platform': 'Instagram',
+            'gender': 'Female',
+            'age': '26',
+            'posts_per_day': '3',
+            'likes_received': '35',
+            'comments_received': '12',
+            'messages_sent': '20'
+        }, follow_redirects=True)
+
+        self.assertEqual(pred_res.status_code, 200)
+        html = pred_res.data.decode('utf-8')
+        # Must NOT display the OOD warning banner
+        self.assertNotIn('Extrapolation Advisory', html)
+        self.assertNotIn('High Prediction Uncertainty: Passive Lurker', html)
+        self.assertIn('Model Confidence', html)
+        self.assertIn('Inferred from engagement signals; not directly measured', html)
+
+    def test_15_boundary_inputs_prediction(self):
+        """Test exact minimum and maximum training boundaries."""
+        # 1. Exact minimum training boundary
+        min_res = self.client.post('/predict', data={
+            'platform': 'LinkedIn',
+            'gender': 'Female',
+            'age': '21',
+            'posts_per_day': '1',
+            'likes_received': '5',
+            'comments_received': '2',
+            'messages_sent': '8'
+        }, follow_redirects=True)
+        self.assertEqual(min_res.status_code, 200)
+        min_html = min_res.data.decode('utf-8')
+        self.assertNotIn('Extrapolation Advisory', min_html)
+
+        # 2. Exact maximum training boundary
+        max_res = self.client.post('/predict', data={
+            'platform': 'Instagram',
+            'gender': 'Male',
+            'age': '35',
+            'posts_per_day': '8',
+            'likes_received': '110',
+            'comments_received': '40',
+            'messages_sent': '50'
+        }, follow_redirects=True)
+        self.assertEqual(max_res.status_code, 200)
+        max_html = max_res.data.decode('utf-8')
+        self.assertNotIn('Extrapolation Advisory', max_html)
+
+    def test_16_zero_values_passive_lurker_detection(self):
+        """Test zero-engagement lurker scenario (Age 19, 0 posts, 0 likes, 0 comments, 0 msgs)."""
+        res = self.client.post('/predict', data={
+            'platform': 'Instagram',
+            'gender': 'Female',
+            'age': '19',
+            'posts_per_day': '0',
+            'likes_received': '0',
+            'comments_received': '0',
+            'messages_sent': '0'
+        }, follow_redirects=True)
+
+        self.assertEqual(res.status_code, 200)
+        html = res.data.decode('utf-8')
+
+        # Must accept the input without error
+        self.assertIn('Activity Prediction Result', html)
+        # Must show the Extrapolation Advisory
+        self.assertIn('Extrapolation Advisory', html)
+        self.assertIn('High Prediction Uncertainty: Passive Lurker Profile Detected', html)
+        # Must explain passive content consumption
+        self.assertIn('passive content consumer', html)
+        # Must flag Model Confidence as Uncertain / Extrapolated
+        self.assertIn('Model Confidence (Uncertain)', html)
+        self.assertIn('Extrapolated', html)
+        # Must display the breakdown of out-of-distribution values
+        self.assertIn('Below observed training minimum (1.0 posts)', html)
+        self.assertIn('Below observed training minimum (5.0 likes)', html)
+        # Must clarify screen time telemetry note
+        self.assertIn('Inferred from engagement signals; not directly measured', html)
+
+    def test_17_api_out_of_distribution_and_telemetry_clarification(self):
+        """Test programmatic API detection of OOD inputs and telemetry disclaimers."""
+        resp = self.client.post('/api/predict', json={
+            'Age': 19,
+            'Posts_Per_Day': 0,
+            'Likes_Received_Per_Day': 0,
+            'Comments_Received_Per_Day': 0,
+            'Messages_Sent_Per_Day': 0,
+            'Gender': 'Female',
+            'Platform': 'Instagram'
+        })
+        self.assertEqual(resp.status_code, 200)
+        data = json.loads(resp.data)
+
+        self.assertTrue(data.get('is_out_of_distribution'))
+        self.assertTrue(data.get('is_lurker'))
+        self.assertIn('Uncertain', data.get('reliability', ''))
+        self.assertIn('ood_warnings', data)
+        self.assertGreater(len(data['ood_warnings']), 0)
+        self.assertIn('screen_time_measurement_note', data)
+
 if __name__ == '__main__':
     unittest.main()

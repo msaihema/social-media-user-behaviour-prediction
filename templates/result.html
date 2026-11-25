@@ -38,6 +38,81 @@
         </div>
         {% endif %}
 
+        {% if not is_legacy and ood_status and ood_status.is_ood %}
+        <!-- Out-of-Distribution & Uncertainty Warning Card -->
+        <div class="modern-card p-4 mb-4 shadow-sm" style="background: #fffdf9; border-left: 6px solid #e67e22 !important; border-color: rgba(230, 126, 34, 0.3);">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="feature-icon-wrapper mb-0" style="width: 42px; height: 42px; font-size: 1.2rem; background: rgba(230, 126, 34, 0.15); color: #d35400;">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </span>
+                    <div>
+                        <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-1">
+                            <i class="bi bi-shield-exclamation me-1"></i>{{ ood_status.reliability }}
+                        </span>
+                        <h5 class="fw-bold mb-0 text-dark">{{ ood_status.warning_title }}</h5>
+                    </div>
+                </div>
+                <span class="badge bg-white text-secondary border px-3 py-1 rounded-pill small">
+                    Extrapolation Advisory
+                </span>
+            </div>
+
+            <p class="text-muted small mb-3">
+                {{ ood_status.warning_summary }}
+            </p>
+
+            {% if ood_status.platform_note %}
+            <div class="alert bg-lavender border-0 rounded-4 p-3 mb-3 small text-muted">
+                <i class="bi bi-info-circle-fill text-purple me-1"></i>
+                <strong>Platform Context:</strong> {{ ood_status.platform_note }}
+            </div>
+            {% endif %}
+
+            <!-- Out-of-Distribution Feature Details Table -->
+            <div class="table-responsive bg-white rounded-4 border p-2 mb-3">
+                <table class="table table-sm table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Signal Feature</th>
+                            <th scope="col">Your Submitted Value</th>
+                            <th scope="col">Training Observed Range</th>
+                            <th scope="col">Distribution Variance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in ood_status.ood_fields %}
+                        <tr>
+                            <td class="fw-semibold text-dark">{{ f.label }}</td>
+                            <td>
+                                <span class="badge bg-light text-danger border fw-bold px-2 py-1">
+                                    {{ f.submitted }}
+                                </span>
+                            </td>
+                            <td class="text-muted">{{ f.min }} &ndash; {{ f.max }} {{ f.unit }}</td>
+                            <td>
+                                <span class="badge {% if f.direction == 'below' %}bg-warning bg-opacity-25 text-dark{% else %}bg-danger bg-opacity-25 text-danger{% endif %} border px-2 py-1">
+                                    {{ f.issue }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
+                <div class="small text-muted">
+                    <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+                    <strong>Supported Domain:</strong> For maximum reliability, input values within the model's observed training bounds (Age 21&ndash;35, Posts 1&ndash;8, Likes 5&ndash;110, Comments 2&ndash;40, Messages 8&ndash;50).
+                </div>
+                <a href="{{ url_for('predict') }}" class="btn btn-purple-outline btn-sm-pill py-1 px-3">
+                    <i class="bi bi-arrow-repeat me-1"></i>Try Supported Inputs
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Main Outcome Card -->
         <div class="modern-card p-4 p-md-5 mb-4 position-relative overflow-hidden">
             <div class="row align-items-center g-4">
@@ -59,19 +134,36 @@
                             {{ prediction }}
                         </span>
                         <div>
-                            <div class="small text-muted">Model Confidence</div>
-                            <h4 class="fw-extrabold text-purple mb-0">{{ confidence }}%</h4>
+                            {% if ood_status and ood_status.is_ood %}
+                                <div class="small text-warning fw-bold">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Model Confidence (Uncertain)
+                                </div>
+                                <h4 class="fw-extrabold text-muted mb-0">{{ confidence }}% <span class="fs-6 fw-normal text-muted">(Extrapolated)</span></h4>
+                            {% else %}
+                                <div class="small text-muted">Model Confidence</div>
+                                <h4 class="fw-extrabold text-purple mb-0">{{ confidence }}%</h4>
+                            {% endif %}
                         </div>
                     </div>
                     <p class="text-muted mb-3">{{ explanation.summary }}</p>
 
                     <!-- Status / Screen Time Range Badge -->
                     {% if not is_legacy %}
-                    <div class="d-inline-flex align-items-center gap-2 p-2 px-3 rounded-pill bg-light border">
-                        <span class="small text-muted fw-semibold">Estimated Daily Screen Time:</span>
-                        <span class="badge bg-white text-purple border fw-bold px-3 py-1 rounded-pill">
-                            <i class="bi bi-clock me-1"></i>{{ input_data.screen_time_estimate }}
+                    <div class="d-inline-flex flex-column align-items-start gap-1 p-2 px-3 rounded-4 bg-light border">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="small text-muted fw-semibold">Estimated Daily Screen Time:</span>
+                            <span class="badge bg-white text-purple border fw-bold px-3 py-1 rounded-pill">
+                                <i class="bi bi-clock me-1"></i>{{ input_data.screen_time_estimate }}
+                            </span>
+                        </div>
+                        <span class="small text-muted" style="font-size: 0.76rem;">
+                            <i class="bi bi-info-circle me-1"></i>Inferred from engagement signals; not directly measured by device telemetry.
                         </span>
+                        {% if ood_status and ood_status.is_lurker %}
+                        <span class="small text-danger fw-semibold" style="font-size: 0.76rem;">
+                            <i class="bi bi-exclamation-circle me-1"></i>Passive lurkers may spend hours scrolling without communicative interactions.
+                        </span>
+                        {% endif %}
                     </div>
                     {% else %}
                     <div class="d-inline-flex align-items-center gap-2 p-2 px-3 rounded-pill bg-light border">
@@ -155,36 +247,52 @@
                     <div class="bg-light p-3 rounded-3 border">
                         <span class="small text-muted d-block">Platform</span>
                         <strong class="text-dark">{{ input_data.platform }}</strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">Categorical Signal</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="bg-light p-3 rounded-3 border">
+                    <div class="bg-light p-3 rounded-3 border {% if input_data.age < 21 or input_data.age > 35 %}border-warning{% endif %}">
                         <span class="small text-muted d-block">Demographics</span>
-                        <strong class="text-dark">{{ input_data.age }} yrs &bull; {{ input_data.gender }}</strong>
+                        <strong class="{% if input_data.age < 21 or input_data.age > 35 %}text-warning{% else %}text-dark{% endif %}">
+                            {{ input_data.age }} yrs &bull; {{ input_data.gender }}
+                        </strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">Observed: 21&ndash;35 yrs</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="bg-light p-3 rounded-3 border">
+                    <div class="bg-light p-3 rounded-3 border {% if input_data.posts_per_day < 1 or input_data.posts_per_day > 8 %}border-warning{% endif %}">
                         <span class="small text-muted d-block">Posts Published / Day</span>
-                        <strong class="text-dark">{{ input_data.posts_per_day }}</strong>
+                        <strong class="{% if input_data.posts_per_day < 1 or input_data.posts_per_day > 8 %}text-warning{% else %}text-dark{% endif %}">
+                            {{ input_data.posts_per_day }}
+                        </strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">Observed: 1&ndash;8 posts</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="bg-light p-3 rounded-3 border">
+                    <div class="bg-light p-3 rounded-3 border {% if input_data.likes_received < 5 or input_data.likes_received > 110 %}border-warning{% endif %}">
                         <span class="small text-muted d-block">Likes Received / Day</span>
-                        <strong class="text-dark">{{ input_data.likes_received }}</strong>
+                        <strong class="{% if input_data.likes_received < 5 or input_data.likes_received > 110 %}text-warning{% else %}text-dark{% endif %}">
+                            {{ input_data.likes_received }}
+                        </strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">Observed: 5&ndash;110 likes</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-4">
-                    <div class="bg-light p-3 rounded-3 border">
+                    <div class="bg-light p-3 rounded-3 border {% if input_data.comments_received < 2 or input_data.comments_received > 40 %}border-warning{% endif %}">
                         <span class="small text-muted d-block">Comments Received / Day</span>
-                        <strong class="text-dark">{{ input_data.comments_received }}</strong>
+                        <strong class="{% if input_data.comments_received < 2 or input_data.comments_received > 40 %}text-warning{% else %}text-dark{% endif %}">
+                            {{ input_data.comments_received }}
+                        </strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">Observed: 2&ndash;40 comments</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-4">
-                    <div class="bg-light p-3 rounded-3 border">
+                    <div class="bg-light p-3 rounded-3 border {% if input_data.messages_sent < 8 or input_data.messages_sent > 50 %}border-warning{% endif %}">
                         <span class="small text-muted d-block">Direct Messages Sent / Day</span>
-                        <strong class="text-dark">{{ input_data.messages_sent }}</strong>
+                        <strong class="{% if input_data.messages_sent < 8 or input_data.messages_sent > 50 %}text-warning{% else %}text-dark{% endif %}">
+                            {{ input_data.messages_sent }}
+                        </strong>
+                        <div class="text-muted" style="font-size: 0.72rem;">Observed: 8&ndash;50 messages</div>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">

@@ -36,7 +36,33 @@
                     <button type="button" class="preset-btn" onclick="applyPreset('networker')">
                         <i class="bi bi-chat-dots-fill me-1 text-purple"></i>Direct Networker
                     </button>
+                    <button type="button" class="preset-btn" onclick="applyPreset('passive_lurker')">
+                        <i class="bi bi-person-x me-1 text-secondary"></i>Passive Lurker (All Zeros)
+                    </button>
+                    <button type="button" class="preset-btn" onclick="applyPreset('boundary_min')">
+                        <i class="bi bi-sliders me-1 text-dark"></i>Training Min Boundary
+                    </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Model Domain & Distribution Transparency Card -->
+        <div class="alert bg-white border border-secondary border-opacity-25 rounded-4 shadow-sm p-3 mb-4">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-info-circle-fill text-purple fs-5"></i>
+                <h6 class="fw-bold mb-0 text-dark">Supported Training Distribution &amp; Extrapolation Guidance</h6>
+            </div>
+            <p class="small text-muted mb-2">
+                Our Gradient Boosting model was trained on active profiles across 7 platforms with observed engagement ranges:
+                <strong>Age: 21&ndash;35</strong> &bull; 
+                <strong>Posts: 1&ndash;8</strong> &bull; 
+                <strong>Likes: 5&ndash;110</strong> &bull; 
+                <strong>Comments: 2&ndash;40</strong> &bull; 
+                <strong>Messages: 8&ndash;50</strong>.
+            </p>
+            <div class="small text-muted">
+                <i class="bi bi-shield-check text-success me-1"></i>
+                <strong>Zero &amp; Passive Lurker Inputs Accepted:</strong> You may submit 0 posts or passive browsing habits. The application will accept your inputs without blocking the form, and will transparently display an Out-of-Distribution uncertainty advisory on the result page.
             </div>
         </div>
 
@@ -79,7 +105,10 @@
                     <div class="col-md-3">
                         <label for="age" class="form-label">Age (Years) <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="age" name="age" min="13" max="100" placeholder="e.g. 25" value="{{ prefill.age or 25 }}" required>
-                        <div class="input-hint">Range: 13 &ndash; 100</div>
+                        <div class="input-hint d-flex justify-content-between align-items-center mt-1">
+                            <span>Range: 13 &ndash; 100</span>
+                            <span class="badge bg-light text-muted border">Observed: 21&ndash;35</span>
+                        </div>
                     </div>
 
                     <!-- Section 2: Content Creation Frequency -->
@@ -91,8 +120,11 @@
 
                     <div class="col-md-12">
                         <label for="posts_per_day" class="form-label">Posts Published Per Day <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="posts_per_day" name="posts_per_day" min="0" max="100" placeholder="e.g. 3" value="{{ prefill.posts_per_day or 2 }}" required>
-                        <div class="input-hint">Photos, updates, tweets, reels, or stories posted daily.</div>
+                        <input type="number" class="form-control" id="posts_per_day" name="posts_per_day" min="0" max="100" placeholder="e.g. 3" value="{{ prefill.posts_per_day if prefill.posts_per_day is not none else 2 }}" required>
+                        <div class="input-hint d-flex justify-content-between align-items-center mt-1">
+                            <span>Photos, updates, tweets, reels, or stories (0 accepted for lurkers).</span>
+                            <span class="badge bg-light text-muted border">Observed: 1&ndash;8</span>
+                        </div>
                     </div>
 
                     <!-- Section 3: Engagement & Communication -->
@@ -104,20 +136,29 @@
 
                     <div class="col-md-4">
                         <label for="likes_received" class="form-label">Likes Received / Day <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="likes_received" name="likes_received" min="0" max="10000" placeholder="e.g. 45" value="{{ prefill.likes_received or 35 }}" required>
-                        <div class="input-hint">Average daily likes &amp; reactions received.</div>
+                        <input type="number" class="form-control" id="likes_received" name="likes_received" min="0" max="10000" placeholder="e.g. 45" value="{{ prefill.likes_received if prefill.likes_received is not none else 35 }}" required>
+                        <div class="input-hint d-flex justify-content-between align-items-center mt-1">
+                            <span>Average daily likes received.</span>
+                            <span class="badge bg-light text-muted border">Observed: 5&ndash;110</span>
+                        </div>
                     </div>
 
                     <div class="col-md-4">
                         <label for="comments_received" class="form-label">Comments Received / Day <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="comments_received" name="comments_received" min="0" max="2000" placeholder="e.g. 15" value="{{ prefill.comments_received or 12 }}" required>
-                        <div class="input-hint">Average daily comments received.</div>
+                        <input type="number" class="form-control" id="comments_received" name="comments_received" min="0" max="2000" placeholder="e.g. 15" value="{{ prefill.comments_received if prefill.comments_received is not none else 12 }}" required>
+                        <div class="input-hint d-flex justify-content-between align-items-center mt-1">
+                            <span>Average daily comments.</span>
+                            <span class="badge bg-light text-muted border">Observed: 2&ndash;40</span>
+                        </div>
                     </div>
 
                     <div class="col-md-4">
                         <label for="messages_sent" class="form-label">Direct Messages Sent / Day <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" id="messages_sent" name="messages_sent" min="0" max="1000" placeholder="e.g. 20" value="{{ prefill.messages_sent or 18 }}" required>
-                        <div class="input-hint">Average direct chats/messages sent daily.</div>
+                        <input type="number" class="form-control" id="messages_sent" name="messages_sent" min="0" max="1000" placeholder="e.g. 20" value="{{ prefill.messages_sent if prefill.messages_sent is not none else 18 }}" required>
+                        <div class="input-hint d-flex justify-content-between align-items-center mt-1">
+                            <span>Average direct chats sent.</span>
+                            <span class="badge bg-light text-muted border">Observed: 8&ndash;50</span>
+                        </div>
                     </div>
 
                     <!-- Submit Button -->

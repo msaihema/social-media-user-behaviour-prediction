@@ -52,6 +52,24 @@ document.addEventListener('DOMContentLoaded', () => {
             likes_received: 55,
             comments_received: 18,
             messages_sent: 30
+        },
+        'passive_lurker': {
+            platform: 'Instagram',
+            gender: 'Female',
+            age: 19,
+            posts_per_day: 0,
+            likes_received: 0,
+            comments_received: 0,
+            messages_sent: 0
+        },
+        'boundary_min': {
+            platform: 'LinkedIn',
+            gender: 'Female',
+            age: 21,
+            posts_per_day: 1,
+            likes_received: 5,
+            comments_received: 2,
+            messages_sent: 8
         }
     };
 

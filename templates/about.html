@@ -159,7 +159,7 @@
     </div>
 
     <!-- Ground Truth Target Definition -->
-    <div class="row g-4">
+    <div class="row g-4 mb-5">
         <div class="col-lg-6">
             <div class="modern-card h-100">
                 <h4 class="fw-bold mb-3"><i class="bi bi-tag text-purple me-2"></i>Prediction Target Tiers</h4>
@@ -205,14 +205,36 @@
                     Only authentic, user-observable interaction metrics are utilized to ensure strict zero-leakage inference:
                 </p>
                 <ul class="text-muted small ps-3 mb-0">
-                    <li class="mb-2"><strong>Posts Per Day:</strong> Daily content publishing rate</li>
-                    <li class="mb-2"><strong>Likes Received:</strong> Daily audience interaction reactions</li>
-                    <li class="mb-2"><strong>Comments Received:</strong> Feedback and dialogue engagement</li>
-                    <li class="mb-2"><strong>Messages Sent:</strong> Direct messaging communication volume</li>
+                    <li class="mb-2"><strong>Posts Per Day:</strong> Daily content publishing rate (Observed: 1 &ndash; 8)</li>
+                    <li class="mb-2"><strong>Likes Received:</strong> Daily audience interaction reactions (Observed: 5 &ndash; 110)</li>
+                    <li class="mb-2"><strong>Comments Received:</strong> Feedback and dialogue engagement (Observed: 2 &ndash; 40)</li>
+                    <li class="mb-2"><strong>Messages Sent:</strong> Direct messaging communication volume (Observed: 8 &ndash; 50)</li>
                     <li class="mb-2"><strong>Primary Platform:</strong> Instagram, Twitter/X, Facebook, LinkedIn, etc.</li>
-                    <li class="mb-2"><strong>Age &amp; Gender:</strong> Demographic contextual factors</li>
+                    <li class="mb-2"><strong>Age &amp; Gender:</strong> Demographic contextual factors (Observed: 21 &ndash; 35 yrs)</li>
                     <li class="mb-1 text-purple fw-semibold"><i class="bi bi-shield-check me-1"></i>Daily Usage Time is strictly excluded from input features</li>
                 </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen Time Telemetry Clarification & Extrapolation Notice -->
+    <div class="modern-card card-lavender p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-shield-exclamation text-purple fs-4"></i>
+            <h4 class="fw-bold mb-0 text-dark">Screen Time Telemetry Clarification &amp; Extrapolation Transparency</h4>
+        </div>
+        <div class="row g-4 small text-muted">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-broadcast text-purple me-1"></i>Inferred vs. Measured Screen Time</h6>
+                <p class="mb-0">
+                    Estimated Daily Screen Time is an <strong>algorithmic inference</strong> derived from communicative engagement signals (posts, likes, comments, messages). It is <strong>NOT</strong> directly measured by device telemetry, hardware sensors, or an operating system screen-time tracker.
+                </p>
+            </div>
+            <div class="col-md-6">
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-person-x-fill text-danger me-1"></i>Passive Lurkers &amp; Extrapolation Handling</h6>
+                <p class="mb-0">
+                    Users who passively consume content without posting, liking, or chatting (0 engagement signals) represent a realistic user persona ("lurkers"). Because the research training dataset observed users with at least 1 post and 8 messages, submitting zero values triggers our <strong>Out-of-Distribution (OOD) Detector</strong>, which attaches an uncertainty advisory to ensure transparency.
+                </p>
             </div>
         </div>
     </div>

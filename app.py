@@ -245,6 +245,156 @@ def get_insight_for_prediction(pred_name):
         return LEGACY_EMOTION_INSIGHTS[pred_name]
     return ACTIVITY_INSIGHTS['Moderate Activity']
 
+# ==============================================================================
+# Training Distribution Bounds & Out-of-Distribution (OOD) Detector
+# ==============================================================================
+TRAINING_DISTRIBUTION = {
+    'Age': {
+        'label': 'Age',
+        'min': 21.0,
+        'max': 35.0,
+        'mean': 27.5,
+        'unit': 'years'
+    },
+    'Posts_Per_Day': {
+        'label': 'Posts Published / Day',
+        'min': 1.0,
+        'max': 8.0,
+        'mean': 3.3,
+        'unit': 'posts'
+    },
+    'Likes_Received_Per_Day': {
+        'label': 'Likes Received / Day',
+        'min': 5.0,
+        'max': 110.0,
+        'mean': 38.1,
+        'unit': 'likes'
+    },
+    'Comments_Received_Per_Day': {
+        'label': 'Comments Received / Day',
+        'min': 2.0,
+        'max': 40.0,
+        'mean': 14.0,
+        'unit': 'comments'
+    },
+    'Messages_Sent_Per_Day': {
+        'label': 'Direct Messages Sent / Day',
+        'min': 8.0,
+        'max': 50.0,
+        'mean': 22.4,
+        'unit': 'messages'
+    }
+}
+
+def detect_distribution_status(inputs):
+    """
+    Evaluates submitted user features against the verified training distribution.
+    Detects extrapolation, out-of-bounds metrics, and passive lurker profiles.
+    """
+    def _extract_val(k_list, default=0.0):
+        for k in k_list:
+            if k in inputs and inputs[k] is not None:
+                try:
+                    return float(inputs[k])
+                except (ValueError, TypeError):
+                    pass
+        return default
+
+    age = _extract_val(['Age', 'age'], 25.0)
+    posts = _extract_val(['Posts_Per_Day', 'posts_per_day'], 0.0)
+    likes = _extract_val(['Likes_Received_Per_Day', 'likes_received'], 0.0)
+    comments = _extract_val(['Comments_Received_Per_Day', 'comments_received'], 0.0)
+    messages = _extract_val(['Messages_Sent_Per_Day', 'messages_sent'], 0.0)
+    platform = str(inputs.get('Platform') or inputs.get('platform') or 'Instagram')
+    gender = str(inputs.get('Gender') or inputs.get('gender') or 'Female')
+
+    val_map = {
+        'Age': age,
+        'Posts_Per_Day': posts,
+        'Likes_Received_Per_Day': likes,
+        'Comments_Received_Per_Day': comments,
+        'Messages_Sent_Per_Day': messages
+    }
+
+    ood_fields = []
+    for feat_key, bounds in TRAINING_DISTRIBUTION.items():
+        v = val_map[feat_key]
+        if v < bounds['min']:
+            ood_fields.append({
+                'feature': feat_key,
+                'label': bounds['label'],
+                'submitted': v,
+                'min': bounds['min'],
+                'max': bounds['max'],
+                'unit': bounds['unit'],
+                'issue': f"Below observed training minimum ({bounds['min']} {bounds['unit']})",
+                'direction': 'below'
+            })
+        elif v > bounds['max']:
+            ood_fields.append({
+                'feature': feat_key,
+                'label': bounds['label'],
+                'submitted': v,
+                'min': bounds['min'],
+                'max': bounds['max'],
+                'unit': bounds['unit'],
+                'issue': f"Above observed training maximum ({bounds['max']} {bounds['unit']})",
+                'direction': 'above'
+            })
+
+    is_lurker = (posts == 0.0 and likes == 0.0 and comments == 0.0 and messages == 0.0)
+    is_ood = len(ood_fields) > 0
+
+    if is_lurker:
+        reliability = "Uncertain (Passive Lurker / Zero Engagement)"
+        reliability_badge = "badge-danger"
+        warning_level = "danger"
+        warning_title = "High Prediction Uncertainty: Passive Lurker Profile Detected"
+        warning_summary = (
+            "You submitted 0 posts, 0 likes, 0 comments, and 0 direct messages. "
+            "This profile characterizes a passive content consumer ('lurker') who browses without communicative interactions. "
+            "Because the training dataset only contains actively interacting users (minimum 1 post, 5 likes, 2 comments, 8 messages), "
+            "the model cannot observe your passive screen time and is forced to extrapolate outside its training space. "
+            "Do not treat this prediction as a reliable ground truth."
+        )
+    elif is_ood:
+        reliability = "Low (Out-of-Distribution Extrapolation)"
+        reliability_badge = "badge-warning"
+        warning_level = "warning"
+        warning_title = "Out-of-Distribution Input Advisory"
+        warning_summary = (
+            f"{len(ood_fields)} input feature(s) fall outside the verified ranges observed during model training. "
+            "Gradient Boosting decision trees partition feature space using step thresholds and cannot extrapolate reliably "
+            "into unobserved regions. Prediction confidence should be interpreted with caution."
+        )
+    else:
+        reliability = "High (In-Distribution)"
+        reliability_badge = "badge-success"
+        warning_level = "success"
+        warning_title = "Supported Training Distribution"
+        warning_summary = "All input signals fall within the model's verified training data domain."
+
+    platform_note = None
+    if platform == 'Instagram' and (is_lurker or is_ood):
+        platform_note = (
+            "Dataset Context Note: In the underlying dataset, 100% of Instagram profiles had high daily usage (average 147 min/day). "
+            "When non-standard or zero interaction values are submitted on Instagram, decision trees branch on platform identity, "
+            "which artificially elevates the likelihood of predicting 'High Activity' despite zero interactions."
+        )
+
+    return {
+        'is_ood': is_ood,
+        'is_lurker': is_lurker,
+        'reliability': reliability,
+        'reliability_badge': reliability_badge,
+        'warning_level': warning_level,
+        'warning_title': warning_title,
+        'warning_summary': warning_summary,
+        'ood_fields': ood_fields,
+        'platform_note': platform_note,
+        'supported_ranges': TRAINING_DISTRIBUTION
+    }
+
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -435,6 +585,17 @@ def predict():
                 probabilities = {'High Activity': 20.0, 'Moderate Activity': 60.0, 'Low Activity': 20.0}
                 probabilities[predicted_class_name] = confidence
 
+            # Out-of-distribution evaluation
+            ood_status = detect_distribution_status({
+                'Age': age,
+                'Posts_Per_Day': posts_per_day,
+                'Likes_Received_Per_Day': likes_received,
+                'Comments_Received_Per_Day': comments_received,
+                'Messages_Sent_Per_Day': messages_sent,
+                'Platform': platform,
+                'Gender': gender
+            })
+
             # Retrieve behavioral insights
             insights = get_insight_for_prediction(predicted_class_name)
 
@@ -459,6 +620,10 @@ def predict():
                 'confidence': confidence,
                 'probabilities': probabilities,
                 'screen_time_estimate': insights['screen_time_estimate'],
+                'is_out_of_distribution': ood_status['is_ood'],
+                'is_lurker': ood_status['is_lurker'],
+                'reliability': ood_status['reliability'],
+                'ood_fields': ood_status['ood_fields'],
                 'created_at': datetime.utcnow()
             }
 
@@ -531,6 +696,8 @@ def result(pred_id):
         'screen_time_estimate': doc.get('screen_time_estimate', insights['screen_time_estimate'])
     }
 
+    ood_status = detect_distribution_status(input_data)
+
     return render_template(
         'result.html',
         prediction=prediction,
@@ -542,7 +709,8 @@ def result(pred_id):
         pred_id=pred_id,
         is_legacy=is_legacy,
         model_version=model_version,
-        model_name=model_name
+        model_name=model_name,
+        ood_status=ood_status
     )
 
 @app.route('/dashboard')
@@ -724,6 +892,7 @@ def api_predict():
         classes = list(le.classes_)
 
         insights = get_insight_for_prediction(pred_name)
+        ood_status = detect_distribution_status(data)
 
         return jsonify({
             'prediction': pred_name,
@@ -732,7 +901,13 @@ def api_predict():
             'prediction_type': 'activity_tier',
             'confidence': round(float(np.max(probs)) * 100, 2),
             'screen_time_estimate': insights['screen_time_estimate'],
-            'probabilities': {classes[i]: round(float(probs[i]) * 100, 2) for i in range(len(classes))}
+            'probabilities': {classes[i]: round(float(probs[i]) * 100, 2) for i in range(len(classes))},
+            'reliability': ood_status['reliability'],
+            'is_out_of_distribution': ood_status['is_ood'],
+            'is_lurker': ood_status['is_lurker'],
+            'ood_warnings': ood_status['ood_fields'],
+            'warning_summary': ood_status['warning_summary'] if ood_status['is_ood'] else None,
+            'screen_time_measurement_note': "Screen time is algorithmically inferred from communicative engagement patterns and is not directly measured by device telemetry."
         })
     except Exception as e:
         return jsonify({'error': str(e)}), 500
