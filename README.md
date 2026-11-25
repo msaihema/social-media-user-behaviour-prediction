@@ -17,8 +17,9 @@ Built with **Python Flask**, **MongoDB**, **Scikit-Learn**, **Gradient Boosting 
 - **Actionable Digital Wellness Guidance:** Provides personalized tips for balanced social media boundaries, digital curfews, and intentional screen habits.
 - **Secure Authentication & Sessions:** User registration, login, and bcrypt-salted password hashing.
 - **Interactive User Dashboard:** Tracks total predictions, primary activity tiers, category breakdowns, and recent prediction previews.
-- **Persistent Prediction History:** Saves user inputs, predicted outputs, estimated screen time brackets, and timestamps in MongoDB (`social_media_behaviour_db`).
-- **One-Click Behavioral Presets:** Autofills example user profiles (High Activity Creator, Moderate Active User, Low Activity Minimalist, Direct Networker) for instant testing.
+- **Persistent Prediction History & Model Segregation:** Saves user inputs, predicted outputs, estimated screen time brackets, and timestamps in MongoDB (`social_media_behaviour_db`). Safely preserves historical legacy records in an archived section without false conversions.
+- **Out-of-Distribution (OOD) & Passive Lurker Detection:** Transparently identifies when submitted values fall outside observed training ranges (e.g., lurkers with 0 posts and 0 interactions) and displays an Extrapolation Uncertainty Advisory.
+- **One-Click Behavioral Presets:** Autofills example user profiles (High Activity Creator, Moderate Active User, Low Activity Minimalist, Direct Networker, Passive Lurker, Training Boundary) for instant testing.
 - **Modern Responsive Design:** Custom white-and-lavender aesthetic (`#f7f6fc`, `#6c5ce7`), purple gradient buttons, rounded cards, and smooth hover effects.
 
 ---
@@ -124,8 +125,14 @@ User_Behaviour_Prediction_mini/
 │   ├── history.html            # User prediction history table
 │   └── contact.html            # Contact support form
 │
+├── scripts/                    # Database migration & verification scripts
+│   ├── tag_legacy_records.py   # Historical v1.0 record preservation & tagging
+│   ├── audit_records.py        # Database prediction auditing tool
+│   ├── verify_ui.py            # User history & dashboard segregation check
+│   └── test_scenarios.py       # Comprehensive OOD & boundary scenario tester
+│
 └── tests/
-    └── test_app.py             # 10 automated unit tests (100% pass rate)
+    └── test_app.py             # 17 automated unit tests (100% pass rate)
 ```
 
 ---
@@ -174,7 +181,7 @@ python training/train_model.py
 ```bash
 python -m unittest tests/test_app.py
 ```
-*(All 10 tests should pass).*
+*(All 17 tests should pass).*
 
 ### 6. Start the Web Server
 ```bash
