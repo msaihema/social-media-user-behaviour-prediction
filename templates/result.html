@@ -25,14 +25,34 @@
             </div>
         </div>
 
+        {% if is_legacy %}
+        <div class="alert bg-white border border-secondary border-opacity-25 rounded-4 shadow-sm p-3 mb-4 d-flex align-items-center gap-3">
+            <i class="bi bi-archive-fill text-secondary fs-3"></i>
+            <div>
+                <span class="badge bg-secondary text-white px-2 py-1 rounded-pill mb-1">Archived Legacy Prediction</span>
+                <h6 class="fw-bold mb-0 text-dark">Historical Model Record ({{ model_version or 'v1.0-emotion' }})</h6>
+                <p class="text-muted small mb-0">
+                    This evaluation was generated with the legacy 6-class Emotion Model. In accordance with data integrity guidelines, its original emotion label is preserved without conversion.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Main Outcome Card -->
         <div class="modern-card p-4 p-md-5 mb-4 position-relative overflow-hidden">
             <div class="row align-items-center g-4">
                 <div class="col-md-7">
-                    <span class="badge bg-purple-light text-purple px-3 py-1 rounded-pill fw-bold mb-2">
-                        Gradient Boosting Model Output
-                    </span>
-                    <h4 class="text-muted small text-uppercase fw-bold mb-1">Predicted User Activity Tier</h4>
+                    {% if is_legacy %}
+                        <span class="badge bg-secondary text-white px-3 py-1 rounded-pill fw-bold mb-2">
+                            <i class="bi bi-archive-fill me-1"></i>{{ model_name or 'XGBoost Emotion Model (v1.0)' }}
+                        </span>
+                        <h4 class="text-muted small text-uppercase fw-bold mb-1">Historical Dominant Emotion</h4>
+                    {% else %}
+                        <span class="badge bg-purple-light text-purple px-3 py-1 rounded-pill fw-bold mb-2">
+                            <i class="bi bi-lightning-charge-fill me-1"></i>{{ model_name or 'Gradient Boosting Model Output' }}
+                        </span>
+                        <h4 class="text-muted small text-uppercase fw-bold mb-1">Predicted User Activity Tier</h4>
+                    {% endif %}
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <span class="badge-emotion {{ explanation.badge_class }} fs-4 py-2 px-4 shadow-sm">
                             <i class="bi {{ explanation.icon }} me-2"></i>
@@ -45,13 +65,22 @@
                     </div>
                     <p class="text-muted mb-3">{{ explanation.summary }}</p>
 
-                    <!-- Estimated Screen Time Range Badge -->
+                    <!-- Status / Screen Time Range Badge -->
+                    {% if not is_legacy %}
                     <div class="d-inline-flex align-items-center gap-2 p-2 px-3 rounded-pill bg-light border">
                         <span class="small text-muted fw-semibold">Estimated Daily Screen Time:</span>
                         <span class="badge bg-white text-purple border fw-bold px-3 py-1 rounded-pill">
                             <i class="bi bi-clock me-1"></i>{{ input_data.screen_time_estimate }}
                         </span>
                     </div>
+                    {% else %}
+                    <div class="d-inline-flex align-items-center gap-2 p-2 px-3 rounded-pill bg-light border">
+                        <span class="small text-muted fw-semibold">Record Status:</span>
+                        <span class="badge bg-white text-secondary border fw-bold px-3 py-1 rounded-pill">
+                            <i class="bi bi-shield-lock me-1"></i>Preserved Historical Record (No Conversion)
+                        </span>
+                    </div>
+                    {% endif %}
                 </div>
 
                 <div class="col-md-5">

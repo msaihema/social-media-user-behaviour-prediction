@@ -111,7 +111,7 @@ except Exception as e:
     print(f"[!] Warning: Could not load ML artifacts: {e}")
 
 # ==============================================================================
-# Behavioral Insights Dictionary (3-Tier Activity Level)
+# Behavioral Insights Dictionary (3-Tier Activity Level & Archived Legacy Emotions)
 # ==============================================================================
 ACTIVITY_INSIGHTS = {
     'High Activity': {
@@ -161,21 +161,88 @@ ACTIVITY_INSIGHTS = {
     }
 }
 
-# Fallback mapper for legacy emotion records
-LEGACY_INSIGHTS = {
-    'Happiness': ACTIVITY_INSIGHTS['High Activity'],
-    'Neutral': ACTIVITY_INSIGHTS['Moderate Activity'],
-    'Anxiety': ACTIVITY_INSIGHTS['Moderate Activity'],
-    'Sadness': ACTIVITY_INSIGHTS['Moderate Activity'],
-    'Boredom': ACTIVITY_INSIGHTS['Low Activity'],
-    'Anger': ACTIVITY_INSIGHTS['Moderate Activity']
+# Dedicated metadata for archived legacy emotion predictions (v1.0 model)
+# Labels are preserved in their original form without converting to activity tiers
+LEGACY_EMOTION_INSIGHTS = {
+    'Happiness': {
+        'title': 'Archived Prediction: Happiness (v1.0 Emotion Model)',
+        'badge_class': 'badge-high',
+        'icon': 'bi-emoji-smile-fill',
+        'color': '#2ecc71',
+        'screen_time_estimate': 'Historical Record (v1.0 Model)',
+        'summary': 'Preserved prediction from historical v1.0 6-class Emotion Model. Characterized by positive valence interactions.',
+        'detailed': 'This record belongs to the historical 6-class Dominant Emotion dataset and model (v1.0). It is preserved safely in its original form without conversion to maintain historical reproducibility.',
+        'research_note': 'Archived v1.0 Model Record. The user behavior prediction system has since transitioned to the verified zero-leakage 3-tier activity model.',
+        'recommendations': [
+            'This record is safely preserved in your archive for audit and historical tracking.',
+            'For current behavioral activity tier analysis, submit a new interaction profile with the v2.0 activity model.'
+        ]
+    },
+    'Neutral': {
+        'title': 'Archived Prediction: Neutral (v1.0 Emotion Model)',
+        'badge_class': 'badge-moderate',
+        'icon': 'bi-emoji-neutral-fill',
+        'color': '#6c5ce7',
+        'screen_time_estimate': 'Historical Record (v1.0 Model)',
+        'summary': 'Preserved prediction from historical v1.0 6-class Emotion Model. Characterized by baseline neutral expression.',
+        'detailed': 'This record belongs to the historical 6-class Dominant Emotion dataset and model (v1.0). It is preserved safely in its original form without conversion to maintain historical reproducibility.',
+        'research_note': 'Archived v1.0 Model Record. The user behavior prediction system has since transitioned to the verified zero-leakage 3-tier activity model.',
+        'recommendations': [
+            'This record is safely preserved in your archive for audit and historical tracking.',
+            'For current behavioral activity tier analysis, submit a new interaction profile with the v2.0 activity model.'
+        ]
+    },
+    'Anxiety': {
+        'title': 'Archived Prediction: Anxiety (v1.0 Emotion Model)',
+        'badge_class': 'badge-high',
+        'icon': 'bi-exclamation-triangle-fill',
+        'color': '#e67e22',
+        'screen_time_estimate': 'Historical Record (v1.0 Model)',
+        'summary': 'Preserved prediction from historical v1.0 6-class Emotion Model.',
+        'detailed': 'This record belongs to the historical 6-class Dominant Emotion dataset and model (v1.0). Preserved safely in archive.',
+        'research_note': 'Archived v1.0 Model Record.',
+        'recommendations': ['This is an archived legacy record preserved for audit purposes.']
+    },
+    'Sadness': {
+        'title': 'Archived Prediction: Sadness (v1.0 Emotion Model)',
+        'badge_class': 'badge-moderate',
+        'icon': 'bi-emoji-frown-fill',
+        'color': '#3498db',
+        'screen_time_estimate': 'Historical Record (v1.0 Model)',
+        'summary': 'Preserved prediction from historical v1.0 6-class Emotion Model.',
+        'detailed': 'This record belongs to the historical 6-class Dominant Emotion dataset and model (v1.0). Preserved safely in archive.',
+        'research_note': 'Archived v1.0 Model Record.',
+        'recommendations': ['This is an archived legacy record preserved for audit purposes.']
+    },
+    'Boredom': {
+        'title': 'Archived Prediction: Boredom (v1.0 Emotion Model)',
+        'badge_class': 'badge-low',
+        'icon': 'bi-dash-circle-fill',
+        'color': '#95a5a6',
+        'screen_time_estimate': 'Historical Record (v1.0 Model)',
+        'summary': 'Preserved prediction from historical v1.0 6-class Emotion Model.',
+        'detailed': 'This record belongs to the historical 6-class Dominant Emotion dataset and model (v1.0). Preserved safely in archive.',
+        'research_note': 'Archived v1.0 Model Record.',
+        'recommendations': ['This is an archived legacy record preserved for audit purposes.']
+    },
+    'Anger': {
+        'title': 'Archived Prediction: Anger (v1.0 Emotion Model)',
+        'badge_class': 'badge-high',
+        'icon': 'bi-fire',
+        'color': '#e74c3c',
+        'screen_time_estimate': 'Historical Record (v1.0 Model)',
+        'summary': 'Preserved prediction from historical v1.0 6-class Emotion Model.',
+        'detailed': 'This record belongs to the historical 6-class Dominant Emotion dataset and model (v1.0). Preserved safely in archive.',
+        'research_note': 'Archived v1.0 Model Record.',
+        'recommendations': ['This is an archived legacy record preserved for audit purposes.']
+    }
 }
 
 def get_insight_for_prediction(pred_name):
     if pred_name in ACTIVITY_INSIGHTS:
         return ACTIVITY_INSIGHTS[pred_name]
-    if pred_name in LEGACY_INSIGHTS:
-        return LEGACY_INSIGHTS[pred_name]
+    if pred_name in LEGACY_EMOTION_INSIGHTS:
+        return LEGACY_EMOTION_INSIGHTS[pred_name]
     return ACTIVITY_INSIGHTS['Moderate Activity']
 
 def login_required(f):
@@ -385,6 +452,10 @@ def predict():
                 'messages_sent': int(messages_sent),
                 'prediction': predicted_class_name,
                 'activity_tier': predicted_class_name.replace(' Activity', ''),
+                'model_version': 'v2.0-activity',
+                'prediction_type': 'activity_tier',
+                'is_legacy': False,
+                'model_name': 'Gradient Boosting Activity Model (v2.0)',
                 'confidence': confidence,
                 'probabilities': probabilities,
                 'screen_time_estimate': insights['screen_time_estimate'],
@@ -441,6 +512,14 @@ def result(pred_id):
     probabilities = doc.get('probabilities', {})
     insights = get_insight_for_prediction(prediction)
 
+    is_legacy = bool(
+        doc.get('is_legacy', False)
+        or doc.get('prediction_type') == 'dominant_emotion'
+        or prediction in ['Happiness', 'Neutral', 'Anxiety', 'Sadness', 'Boredom', 'Anger']
+    )
+    model_version = doc.get('model_version', 'v1.0-emotion' if is_legacy else 'v2.0-activity')
+    model_name = doc.get('model_name', 'XGBoost Emotion Model (v1.0)' if is_legacy else 'Gradient Boosting Activity Model (v2.0)')
+
     input_data = {
         'platform': doc.get('platform', 'Instagram'),
         'gender': doc.get('gender', 'Female'),
@@ -460,7 +539,10 @@ def result(pred_id):
         explanation=insights,
         recommendations=insights['recommendations'],
         input_data=input_data,
-        pred_id=pred_id
+        pred_id=pred_id,
+        is_legacy=is_legacy,
+        model_version=model_version,
+        model_name=model_name
     )
 
 @app.route('/dashboard')
@@ -468,13 +550,43 @@ def result(pred_id):
 def dashboard():
     user_id = session.get('user_id')
     user_preds = []
+    legacy_count = 0
 
     if predictions_col is not None:
-        cursor = predictions_col.find({'user_id': user_id}).sort('created_at', -1)
-        user_preds = list(cursor)
+        # Strictly query active 3-tier activity predictions for user dashboard
+        active_cursor = predictions_col.find({
+            'user_id': user_id,
+            'is_legacy': {'$ne': True},
+            '$or': [
+                {'prediction_type': 'activity_tier'},
+                {'prediction': {'$in': ['High Activity', 'Moderate Activity', 'Low Activity']}}
+            ]
+        }).sort('created_at', -1)
+        user_preds = list(active_cursor)
+
+        # Count legacy emotion predictions safely preserved in MongoDB
+        legacy_count = predictions_col.count_documents({
+            'user_id': user_id,
+            '$or': [
+                {'is_legacy': True},
+                {'prediction_type': 'dominant_emotion'},
+                {'prediction': {'$in': ['Happiness', 'Neutral', 'Anxiety', 'Sadness', 'Boredom', 'Anger']}}
+            ]
+        })
     else:
-        user_preds = [p for p in _fallback_db['predictions'] if p.get('user_id') == user_id]
+        user_preds = [
+            p for p in _fallback_db['predictions']
+            if p.get('user_id') == user_id
+            and not p.get('is_legacy', False)
+            and (p.get('prediction_type') == 'activity_tier' or p.get('prediction') in ['High Activity', 'Moderate Activity', 'Low Activity'])
+        ]
         user_preds.sort(key=lambda x: x.get('created_at', datetime.min), reverse=True)
+
+        legacy_count = len([
+            p for p in _fallback_db['predictions']
+            if p.get('user_id') == user_id
+            and (p.get('is_legacy') or p.get('prediction_type') == 'dominant_emotion' or p.get('prediction') in ['Happiness', 'Neutral', 'Anxiety', 'Sadness', 'Boredom', 'Anger'])
+        ])
 
     total_predictions = len(user_preds)
     most_frequent_tier = "None"
@@ -493,23 +605,60 @@ def dashboard():
         total_predictions=total_predictions,
         most_frequent_tier=most_frequent_tier,
         tier_counts=tier_counts,
-        recent_predictions=recent_predictions
+        recent_predictions=recent_predictions,
+        legacy_count=legacy_count
     )
 
 @app.route('/history')
 @login_required
 def history():
     user_id = session.get('user_id')
-    user_preds = []
+    active_preds = []
+    legacy_preds = []
 
     if predictions_col is not None:
-        cursor = predictions_col.find({'user_id': user_id}).sort('created_at', -1)
-        user_preds = list(cursor)
-    else:
-        user_preds = [p for p in _fallback_db['predictions'] if p.get('user_id') == user_id]
-        user_preds.sort(key=lambda x: x.get('created_at', datetime.min), reverse=True)
+        # 1. Fetch only active 3-tier activity predictions
+        active_cursor = predictions_col.find({
+            'user_id': user_id,
+            'is_legacy': {'$ne': True},
+            '$or': [
+                {'prediction_type': 'activity_tier'},
+                {'prediction': {'$in': ['High Activity', 'Moderate Activity', 'Low Activity']}}
+            ]
+        }).sort('created_at', -1)
+        active_preds = list(active_cursor)
 
-    return render_template('history.html', predictions=user_preds)
+        # 2. Fetch safely preserved legacy emotion predictions
+        legacy_cursor = predictions_col.find({
+            'user_id': user_id,
+            '$or': [
+                {'is_legacy': True},
+                {'prediction_type': 'dominant_emotion'},
+                {'prediction': {'$in': ['Happiness', 'Neutral', 'Anxiety', 'Sadness', 'Boredom', 'Anger']}}
+            ]
+        }).sort('created_at', -1)
+        legacy_preds = list(legacy_cursor)
+    else:
+        active_preds = [
+            p for p in _fallback_db['predictions']
+            if p.get('user_id') == user_id
+            and not p.get('is_legacy', False)
+            and (p.get('prediction_type') == 'activity_tier' or p.get('prediction') in ['High Activity', 'Moderate Activity', 'Low Activity'])
+        ]
+        active_preds.sort(key=lambda x: x.get('created_at', datetime.min), reverse=True)
+
+        legacy_preds = [
+            p for p in _fallback_db['predictions']
+            if p.get('user_id') == user_id
+            and (p.get('is_legacy') or p.get('prediction_type') == 'dominant_emotion' or p.get('prediction') in ['Happiness', 'Neutral', 'Anxiety', 'Sadness', 'Boredom', 'Anger'])
+        ]
+        legacy_preds.sort(key=lambda x: x.get('created_at', datetime.min), reverse=True)
+
+    return render_template(
+        'history.html',
+        predictions=active_preds,
+        legacy_predictions=legacy_preds
+    )
 
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
@@ -578,6 +727,9 @@ def api_predict():
 
         return jsonify({
             'prediction': pred_name,
+            'activity_tier': pred_name.replace(' Activity', ''),
+            'model_version': 'v2.0-activity',
+            'prediction_type': 'activity_tier',
             'confidence': round(float(np.max(probs)) * 100, 2),
             'screen_time_estimate': insights['screen_time_estimate'],
             'probabilities': {classes[i]: round(float(probs[i]) * 100, 2) for i in range(len(classes))}

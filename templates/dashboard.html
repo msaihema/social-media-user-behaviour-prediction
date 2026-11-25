@@ -24,6 +24,21 @@
     </div>
 
     <!-- Stat Summary Cards -->
+    {% if legacy_count and legacy_count > 0 %}
+    <div class="alert bg-white border border-secondary border-opacity-25 rounded-4 shadow-sm p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-archive-fill text-secondary fs-5"></i>
+            <div>
+                <span class="small fw-bold text-dark">Historical Model Records Preserved:</span>
+                <span class="small text-muted">You have <strong>{{ legacy_count }}</strong> archived prediction{{ 's' if legacy_count != 1 else '' }} from the v1.0 Emotion Model stored safely.</span>
+            </div>
+        </div>
+        <a href="{{ url_for('history') }}#archived-legacy-section" class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3">
+            <i class="bi bi-clock-history me-1"></i>View Legacy Archive
+        </a>
+    </div>
+    {% endif %}
+
     <div class="row g-4 mb-4">
         <div class="col-md-4">
             <div class="modern-card text-center p-4 h-100">
@@ -31,7 +46,7 @@
                     <i class="bi bi-clock-history"></i>
                 </div>
                 <h3 class="fw-extrabold text-purple mb-0">{{ total_predictions }}</h3>
-                <div class="text-muted small fw-semibold">Total Predictions Saved</div>
+                <div class="text-muted small fw-semibold">Active Activity Predictions</div>
             </div>
         </div>
 

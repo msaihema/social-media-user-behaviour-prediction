@@ -228,5 +228,142 @@ class SocialMediaAppTestCase(unittest.TestCase):
         self.assertAlmostEqual(gb_metrics['cv_mean_accuracy'], 0.9375, places=3)
         self.assertEqual(gb_metrics['confusion_matrix'], [[11, 0, 1], [0, 7, 1], [0, 1, 19]])
 
+    def test_11_prediction_metadata_versioning(self):
+        """Test that newly generated predictions are stamped with model_version, prediction_type, and is_legacy=False."""
+        email = f"version_test_{os.urandom(3).hex()}@example.com"
+        # Register and login
+        self.client.post('/register', data={
+            'name': 'Version Tester',
+            'email': email,
+            'password': 'password123',
+            'confirm_password': 'password123'
+        }, follow_redirects=True)
+
+        # Make prediction
+        pred_res = self.client.post('/predict', data={
+            'platform': 'Instagram',
+            'gender': 'Female',
+            'age': '24',
+            'posts_per_day': '4',
+            'likes_received': '70',
+            'comments_received': '20',
+            'messages_sent': '30'
+        }, follow_redirects=False)
+
+        self.assertEqual(pred_res.status_code, 302)
+        redirect_url = pred_res.headers['Location']
+        pred_id = redirect_url.split('/')[-1]
+
+        # Check in DB
+        doc = None
+        if predictions_col is not None:
+            from bson.objectid import ObjectId
+            doc = predictions_col.find_one({'_id': ObjectId(pred_id)})
+        self.assertIsNotNone(doc)
+        self.assertEqual(doc.get('model_version'), 'v2.0-activity')
+        self.assertEqual(doc.get('prediction_type'), 'activity_tier')
+        self.assertFalse(doc.get('is_legacy', True))
+        self.assertIn(doc.get('prediction'), ['High Activity', 'Moderate Activity', 'Low Activity'])
+
+    def test_12_history_and_dashboard_segregation(self):
+        """Test that legacy records are segregated from active activity tiers in history and dashboard."""
+        email = f"segregation_test_{os.urandom(3).hex()}@example.com"
+        reg_res = self.client.post('/register', data={
+            'name': 'Segregation Tester',
+            'email': email,
+            'password': 'password123',
+            'confirm_password': 'password123'
+        }, follow_redirects=True)
+
+        user_id = None
+        with self.client.session_transaction() as sess:
+            user_id = sess.get('user_id')
+        self.assertIsNotNone(user_id)
+
+        # Insert 1 legacy emotion record for this user directly into DB
+        from datetime import datetime
+        legacy_doc = {
+            'user_id': user_id,
+            'user_email': email,
+            'platform': 'Twitter',
+            'gender': 'Male',
+            'age': 29,
+            'posts_per_day': 1,
+            'likes_received': 10,
+            'comments_received': 5,
+            'messages_sent': 8,
+            'prediction': 'Neutral',
+            'confidence': 72.0,
+            'model_version': 'v1.0-emotion',
+            'prediction_type': 'dominant_emotion',
+            'is_legacy': True,
+            'created_at': datetime.utcnow()
+        }
+        legacy_id = str(predictions_col.insert_one(legacy_doc).inserted_id)
+
+        # Insert 1 active activity record for this user
+        active_doc = {
+            'user_id': user_id,
+            'user_email': email,
+            'platform': 'Instagram',
+            'gender': 'Female',
+            'age': 23,
+            'posts_per_day': 5,
+            'likes_received': 80,
+            'comments_received': 25,
+            'messages_sent': 30,
+            'prediction': 'High Activity',
+            'activity_tier': 'High',
+            'confidence': 93.0,
+            'model_version': 'v2.0-activity',
+            'prediction_type': 'activity_tier',
+            'is_legacy': False,
+            'created_at': datetime.utcnow()
+        }
+        active_id = str(predictions_col.insert_one(active_doc).inserted_id)
+
+        # 1. Test Dashboard stats
+        dash_res = self.client.get('/dashboard')
+        self.assertEqual(dash_res.status_code, 200)
+        dash_html = dash_res.data.decode('utf-8')
+
+        # Total predictions should be 1 (strictly active activity predictions)
+        self.assertIn('<h3 class="fw-extrabold text-purple mb-0">1</h3>', dash_html)
+        self.assertIn('High Activity', dash_html)
+        # Neutral should NOT appear as an activity tier in the distribution
+        self.assertNotIn('Neutral records', dash_html)
+        # Legacy archive notification should be visible
+        self.assertIn('Historical Model Records Preserved', dash_html)
+
+        # 2. Test History page segregation
+        hist_res = self.client.get('/history')
+        self.assertEqual(hist_res.status_code, 200)
+        hist_html = hist_res.data.decode('utf-8')
+
+        # Main active table should have High Activity
+        self.assertIn('Active Predictions (3-Tier Activity Model)', hist_html)
+        self.assertIn('1 Active Record', hist_html)
+        # Archived section should be present with Neutral
+        self.assertIn('Archived Legacy Predictions (v1.0 Emotion Model)', hist_html)
+        self.assertIn('1 Archived Record', hist_html)
+        self.assertIn('Neutral', hist_html)
+
+    def test_13_legacy_record_integrity_and_viewing(self):
+        """Test that viewing an archived legacy record displays original emotion label and legacy notice without conversion."""
+        # Find any legacy record from the migration
+        legacy_rec = predictions_col.find_one({'is_legacy': True})
+        self.assertIsNotNone(legacy_rec, "A legacy record must exist in DB")
+
+        res = self.client.get(f"/result/{str(legacy_rec['_id'])}")
+        self.assertEqual(res.status_code, 200)
+        html = res.data.decode('utf-8')
+
+        # Must display original emotion label
+        self.assertIn(legacy_rec['prediction'], html)
+        # Must show legacy notice
+        self.assertIn('Archived Legacy Prediction', html)
+        self.assertIn('Historical Model Record', html)
+        self.assertIn('Preserved Historical Record (No Conversion)', html)
+
 if __name__ == '__main__':
     unittest.main()
