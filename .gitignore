@@ -23,3 +23,7 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Local binaries and tunnels
+bin/
+*.exe
