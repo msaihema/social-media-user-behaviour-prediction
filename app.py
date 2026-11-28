@@ -46,6 +46,15 @@ MONGO_URI = (
     or 'mongodb://localhost:27017/social_media_behaviour_db'
 )
 DB_NAME = os.getenv('DB_NAME', 'social_media_behaviour_db')
+FLASK_ENV = os.getenv('FLASK_ENV', 'development')
+IS_PRODUCTION = (FLASK_ENV == 'production')
+
+def sanitize_mongo_uri(uri):
+    """Masks credentials in MongoDB connection string for safe operational logging."""
+    if not uri:
+        return 'None'
+    import re
+    return re.sub(r'://([^:]+):([^@]+)@', r'://\1:****@', uri)
 
 mongo_client = None
 db = None
@@ -60,7 +69,7 @@ _fallback_db = {
 }
 
 try:
-    mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
+    mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
     mongo_client.server_info()  # Trigger connection check
     # Extract DB from URI if specified, or use DB_NAME
     default_db = mongo_client.get_default_database()
@@ -68,9 +77,14 @@ try:
     users_col = db['users']
     predictions_col = db['predictions']
     contacts_col = db['contacts']
-    print(f"[*] Successfully connected to MongoDB database: {db.name}")
+    print(f"[*] Successfully connected to MongoDB database '{db.name}' at {sanitize_mongo_uri(MONGO_URI)}")
 except Exception as e:
-    print(f"[!] Warning: MongoDB connection failed ({e}). Enabling in-memory fallback store.")
+    safe_uri = sanitize_mongo_uri(MONGO_URI)
+    if IS_PRODUCTION:
+        print(f"[!] PRODUCTION ERROR: MongoDB Atlas connection failed ({e}) at {safe_uri}.")
+        print("[!] In-memory fallback is disabled in production to guarantee data persistence.")
+    else:
+        print(f"[!] Warning: MongoDB connection failed ({e}) at {safe_uri}. Enabling in-memory fallback store for local development/testing.")
     users_col = None
     predictions_col = None
     contacts_col = None
@@ -453,6 +467,9 @@ def register():
             }
             res = users_col.insert_one(user_doc)
             user_id = str(res.inserted_id)
+        elif IS_PRODUCTION:
+            flash('Database Error: MongoDB Atlas is currently unreachable. Registration is temporarily disabled in production to guarantee data persistence.', 'danger')
+            return render_template('register.html')
         else:
             if email in _fallback_db['users']:
                 flash('An account with this email address already exists. Please sign in.', 'danger')
@@ -483,6 +500,9 @@ def login():
         user = None
         if users_col is not None:
             user = users_col.find_one({'email': email})
+        elif IS_PRODUCTION:
+            flash('Database Error: MongoDB Atlas is currently unreachable. Authentication is temporarily disabled in production until the cluster is connected.', 'danger')
+            return render_template('login.html')
         else:
             user = _fallback_db['users'].get(email)
 
@@ -631,6 +651,9 @@ def predict():
             if predictions_col is not None:
                 res = predictions_col.insert_one(pred_doc)
                 pred_id = str(res.inserted_id)
+            elif IS_PRODUCTION:
+                flash('Database Error: MongoDB Atlas is currently unreachable. Predictions cannot be saved persistently in production.', 'danger')
+                return render_template('predict.html', prefill=request.form)
             else:
                 pred_id = f"pred_{len(_fallback_db['predictions']) + 1}"
                 pred_doc['_id'] = pred_id
@@ -850,6 +873,9 @@ def contact():
 
         if contacts_col is not None:
             contacts_col.insert_one(contact_doc)
+        elif IS_PRODUCTION:
+            flash('Database Error: MongoDB Atlas is currently unreachable. Support inquiries cannot be saved in production.', 'danger')
+            return render_template('contact.html')
         else:
             _fallback_db['contacts'].append(contact_doc)
 
