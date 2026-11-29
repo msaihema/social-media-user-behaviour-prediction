@@ -69,7 +69,17 @@ _fallback_db = {
 }
 
 try:
-    mongo_client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
+    import certifi
+    _ca_file = certifi.where()
+except Exception:
+    _ca_file = None
+
+_mongo_kwargs = {'serverSelectionTimeoutMS': 4000}
+if _ca_file and ('mongodb+srv' in MONGO_URI or 'ssl=true' in MONGO_URI.lower() or 'tls=true' in MONGO_URI.lower()):
+    _mongo_kwargs['tlsCAFile'] = _ca_file
+
+try:
+    mongo_client = MongoClient(MONGO_URI, **_mongo_kwargs)
     mongo_client.server_info()  # Trigger connection check
     # Extract DB from URI if specified, or use DB_NAME
     default_db = mongo_client.get_default_database()

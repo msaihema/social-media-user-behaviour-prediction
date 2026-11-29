@@ -27,3 +27,7 @@ htmlcov/
 # Local binaries and tunnels
 bin/
 *.exe
+
+# Database backups and snapshots
+backups/
+*.dump
